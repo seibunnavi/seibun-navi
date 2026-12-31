@@ -594,7 +594,7 @@ const RINSE=['クレンジング','洗顔'],MILD=/^パルミチン酸アスコ�
 const raw=p=>(p.a||p.i).split('、').filter(Boolean).map(x=>x.replace(/\*$/,''));
 const irr=p=>{const o=new Map(),l=raw(p),add=(n,v,t,x,i)=>{const c=o.get(n);if(!c)o.set(n,{n,v,t,x:x?[x]:[],i});else{c.v=Math.max(c.v,v);if(x&&!c.x.includes(x))c.x.push(x)}};
  l.forEach((x,i)=>{if(MILD.test(x))return;const d=info(x);if(d&&d.ir>0)add(d.n,d.ir>1&&!(p.a&&i>l.length*.6&&/^(乳酸|リンゴ酸|グリコール酸|ビタミンC)$/.test(d.n))?2:1,RS[d.n]||RD[d.ir>1?2:1],x,i);RX.forEach(([re,n,v,t,ty])=>{if(re.test(x)&&(!ty||ty===p.t))add(n,v,t,x,i)})});
- if(p.e===1)add('エタノール',2,RS['エタノール']);if(p.f===1)add('香料・精油',2,RS['香料・精油']);
+ if(/リードルショット/.test(p.n))add('針のような成分（シリカ）',2,'細かい針のような粒で、チクチクする。赤みやヒリつきが出たらやめる。');if(p.e===1)add('エタノール',2,RS['エタノール']);if(p.f===1)add('香料・精油',2,RS['香料・精油']);
  return[...o.values()].sort((a,b)=>b.v-a.v||(a.i??99)-(b.i??99))};
 const early=p=>{const i=raw(p).findIndex(x=>/^(無水)?エタノール$/.test(x));return p.e===1&&(!p.a||i>-1&&i<6)};
 const drying=p=>early(p)||irr(p).some(x=>/^(レチノール|レチナール|サリチル酸|AHA|グリコール酸|クレイ|酵素|LHA|イオウ|過酸化ベンゾイル|スピキュール)$/.test(x.n));

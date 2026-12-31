@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>成分ナビ</title>
+<meta name="description" content="肌の悩みから、合いそうな成分と商品がわかるアプリ。">
+<meta name="theme-color" content="#fffaf1">
+<meta name="apple-mobile-web-app-title" content="成分ナビ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* 白が基本。黄色は「選んでいるもの・1位・受賞」だけ。青は肌の絵の働く場所だけ */
+:root{color-scheme:light;--bg:#fffaf1;--soft:#faf4e7;--ink:#1f1d1a;--sub:#746d61;--pop:#fcd23f;--pale:#fff1c4;--line:#f0e7d5;--r:20px;--sel:#ffeeb3;--selb:#f0ca4c;--gold:linear-gradient(180deg,#ffe175,#fbcf3c);--sh:0 10px 24px -18px #8a62007a;--e:cubic-bezier(.3,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}body::before{content:"";position:fixed;z-index:-1;inset:0;background:radial-gradient(circle at 108% 62%,#ffefc4 0 26%,transparent 26.3%),radial-gradient(circle at 96% 100%,#fff3d3 0 34%,transparent 34.3%);opacity:.6}
+body{margin:0;color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.4;font-weight:700}h3{font-size:17px;line-height:1.5;font-weight:700}
+.w{max-width:1040px;margin:auto;padding:0 20px}
+button,select,input,textarea{font:inherit;color:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border:0;background:var(--soft);border-radius:22px;padding:8px 18px;font-weight:500;transition:background .2s,border-color .2s,box-shadow .25s,transform .2s var(--e)}
+button:active{transform:scale(.97)}
+@media(hover:hover){button:hover{background:#f6ecd6}}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[aria-pressed=true],.go,.go:hover,[aria-pressed=true]:hover{background:var(--ink);color:#fff}
+select,input[type=text],textarea{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:11px 14px;transition:border-color .2s,background .2s}
+select:focus,input[type=text]:focus,textarea:focus{outline:0;border-color:var(--ink);background:#fff}
+select{appearance:none;padding-right:34px;text-overflow:ellipsis;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23171717' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.sub{color:var(--sub);font-size:14px;word-break:auto-phrase;text-wrap:pretty}
+main a{color:var(--ink);font-weight:500;text-decoration-color:#d3c6ab;text-underline-offset:4px;transition:text-decoration-color .2s}main a:hover{text-decoration-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>#put{margin-bottom:18px}#put summary{border:0}#put dl{margin:0;font-size:14px}#put dt{font-weight:700;margin-top:8px}#put dd{margin:0}#put .go[hidden]{display:none}@media(display-mode:standalone){#put{display:none}}</style></head><body>
+
+<style>
+header{position:sticky;top:0;z-index:4;transition:background .25s,box-shadow .25s}header.on{background:rgba(255,250,241,.98);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 #f0e7d5}
+header .w{display:flex;justify-content:space-between;align-items:center;height:64px}header .w>div{display:flex;gap:2px;margin-right:-10px}
+h1{font-size:18px;line-height:1.35;font-weight:700;letter-spacing:.06em;display:flex;align-items:center;gap:9px}h1 svg{width:50px;height:32px;flex:none}h1 small{display:block;font-size:10px;font-weight:500;letter-spacing:.01em;color:#6b6459;white-space:nowrap}
+.ic{width:44px;padding:0;background:none;display:grid;place-items:center}
+.ic svg,nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;z-index:5;inset:auto 0 0;background:#fffefb;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px -14px #8a62004d;padding:0 8px env(safe-area-inset-bottom)}
+nav>div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{background:none;border-radius:14px;height:60px;padding:0;font-size:11px;line-height:1.2;letter-spacing:.01em;color:#6b6459;position:relative;display:grid;justify-items:center;align-content:center;gap:2px}
+nav button:hover{background:none;color:var(--ink)}
+nav i{display:grid;place-items:center;width:46px;height:27px}nav svg{width:23px;height:23px;transition:fill .2s;stroke-width:1.75}
+nav button{white-space:nowrap}@media(max-width:374px){nav [data-v=yomu]{font-size:10px;letter-spacing:0}}nav button[aria-current=page]{color:var(--ink);font-weight:700}nav [aria-current=page] svg{fill:#ffdc5c}nav [aria-current=page] .cr{fill:#fbc21c;stroke:#fbc21c}nav button::after{content:"";position:absolute;bottom:3px;left:50%;width:44px;height:3px;border-radius:3px;background:#fbc21c;transform:translateX(-50%) scaleX(0);transition:transform .3s var(--e)}nav button[aria-current=page]::after{transform:translateX(-50%)}
+#toast{position:fixed;z-index:6;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);background:var(--ink);color:#fff;font-size:14px;border-radius:16px;padding:10px 18px;overflow-wrap:anywhere;user-select:text}#toast:empty{display:none}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#e3e3ea"/><stop offset=".28" stop-color="#fff"/><stop offset=".7" stop-color="#f6f6f9"/><stop offset="1" stop-color="#d5d5de"/></linearGradient><linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#171717"/><stop offset=".3" stop-color="#55555e"/><stop offset="1" stop-color="#171717"/></linearGradient></defs></svg>
+<header><div class="w"><h1><!-- 帯で描いたN（ナビ）。先の光は「見つかった」のしるし --><svg viewBox="8 11 72 42" aria-hidden="true"><defs><linearGradient id="lo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd84a"/><stop offset="1" stop-color="#f7b90f"/></linearGradient><linearGradient id="lp" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3c2"/><stop offset="1" stop-color="#fbc62a" stop-opacity="0"/></linearGradient></defs><path d="M72.5 17C63 17.5 55.5 21 54 28c-.8 5 3.5 8 6 13.5l-7 8.5c7.5 0 10.5-6 12.5-12.5C67.8 30 68 22.5 72.5 17z" fill="#f9bf18"/><path d="M9 50.5C15.5 42 16.5 28 23 20.5c5-5.5 14-4.8 18.5 2C46.5 30 48.5 39.5 55 42.5c2.5 1 4.5.5 6-1C59.5 47.5 56 50.5 51 50.5c-8.5 0-12-7-15-13.5-2.5-5.5-6.5-7-9.5-1C23 43.5 19.5 49.5 9 50.5z" fill="url(#lo)"/><path d="M30 32.5c5-1.5 9 1 11.5 5.5 2 3.5 3.5 7 6 9.5-6-1-9-5.5-11.5-10.5-1.7-3.5-3.5-5.2-6-4.5z" fill="url(#lp)"/><path d="M75 12.5q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4zM76 22.5q.4 2.1 2.5 2.5-2.1.4-2.5 2.5-.4-2.1-2.5-2.5 2.1-.4 2.5-2.5z" fill="#fbc21c"/></svg><span>成分ナビ<small>その成分が、あなたの美しさをつくる</small></span></h1><div><button class="ic" id="find" aria-label="商品・成分をさがす"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button class="ic" id="share" aria-label="このアプリのリンクを送る"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4M5 12v6.5q0 2 2 2h10q2 0 2-2V12"/></svg></button></div></div></header>
+<nav aria-label="画面"><div><button data-v="nayami"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 10v.1M15 10v.1M8.5 14.5q3.5 2.8 7 0"/></svg></i>悩み</button><button data-v="ninki"><i><svg viewBox="0 0 24 24"><path class="cr" d="M4 18.5L3 8l5 4 4-7 4 7 5-4-1 10.5z"/></svg></i>人気</button><button data-v="docchi"><i><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="7" height="14" rx="2"/><rect x="13.5" y="5" width="7" height="14" rx="2"/></svg></i>くらべる</button><button data-v="yomu"><i><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/></svg></i>成分チェック</button><button data-v="jiten"><i><svg viewBox="0 0 24 24"><path d="M12 6.5q-3-2-8-2v13q5 0 8 2 3-2 8-2v-13q-5 0-8 2zM12 6.5v13"/></svg></i>辞典</button></div></nav><p id="toast" role="status"></p>
+
+<style>
+.hero{position:relative;overflow-x:clip;margin-top:-64px;padding:82px 0 8px}
+.hero>.w{position:relative}.deco{position:absolute;top:0;right:-182px;width:527px;height:240px;pointer-events:none;-webkit-mask-image:radial-gradient(100% 105% at 78% 0,#000 48%,transparent 88%);mask-image:radial-gradient(100% 105% at 78% 0,#000 48%,transparent 88%)}.bd{display:none}@media(max-width:374px){.deco{right:-222px}h1 svg{width:42px}h1{gap:7px}h1 small{font-size:9px}.body h2{font-size:20px}}
+.big{font-size:clamp(28px,8.2vw,50px);line-height:1.36;font-weight:700;letter-spacing:.04em;max-width:7.9em;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.ds{color:#6b6459;margin-top:8px;font-size:14px;line-height:1.65;max-width:36em;word-break:auto-phrase;text-wrap:pretty}
+.hero .chips:last-child{margin-bottom:-4px}.body{position:relative;padding-top:20px;padding-bottom:52px}
+.two{display:grid;gap:18px;margin-top:18px}.two .seg{margin-top:0}
+@media(min-width:860px){.hero{padding:104px 0 20px}.ds{font-size:16px;margin-top:12px}.deco{height:360px;width:790px;right:0}.bd{display:block}.bm{display:none}.two{grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:44px;align-items:start}.two .lg{position:sticky;top:78px}}
+.stp{margin:22px 0 8px;font-size:16px}.why{font-size:13px}.tg{display:inline-block;margin:6px 6px 0 0;padding:1px 9px;border-radius:99px;background:var(--pale);font-size:12px}
+.wk{margin:4px 0 14px}.wl{display:grid;gap:8px;margin:12px 0}.wl button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font-size:14px}.wl b{white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;grid-auto-rows:1fr}
+.hero select,.hero input[type=text],.hero textarea,.hero .chips button:not([aria-pressed=true]){background-color:#fff}.hero select,.hero input[type=text],.hero textarea{border:1px solid var(--line)}
+.tiles button{background:#fff;border:1px solid #f3ead8;border-radius:var(--r);padding:12px 4px 10px;min-height:106px;display:grid;grid-template-rows:44px minmax(36px,1fr);justify-items:center;align-items:center;gap:6px;font-size:13px;line-height:1.38;box-shadow:var(--sh)}
+.tiles span{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.tiles svg{width:44px;height:44px}@media(hover:hover){.tiles button:hover{background:#fff;border-color:#e6dcb4}}
+.tiles [aria-pressed=true],.tiles [aria-pressed=true]:hover{background:linear-gradient(180deg,#fff3c6,#ffe795);border-color:var(--selb);box-shadow:0 8px 18px -14px #a58200b3;color:var(--ink);font-weight:700}
+.opt{display:flex;gap:12px;align-items:center;min-height:46px;font-size:15px}.opt input{width:21px;height:21px;accent-color:var(--ink);flex:none;margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:16px -20px;padding:3px 20px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;font-size:14.5px;background:#fff;border:1px solid #f3ead8;box-shadow:var(--sh)}.chips [aria-pressed=true],.chips [aria-pressed=true]:hover{background:var(--gold);border-color:#f3c63a;color:var(--ink);font-weight:700}
+.tabs button,.tabs button:hover{position:relative;background:none!important;border:0;box-shadow:none;padding:8px 6px;margin-right:10px;border-radius:8px;color:var(--sub)}.tabs [aria-pressed=true]::after{content:"";position:absolute;left:6px;right:6px;bottom:4px;height:3px;border-radius:3px;background:#fbc21c}
+.body h2:not(.it h2){position:relative;padding-left:14px}.body h2:not(.it h2)::before{content:"";position:absolute;left:0;top:.22em;width:5px;height:1em;border-radius:3px;background:#fbc21c}
+@media(min-width:860px){.chips{flex-wrap:wrap}.seg{max-width:520px}}
+.seg{position:relative;display:flex;background:#fffefb;border:1px solid #f5ecda;border-radius:28px;padding:4px;margin-top:18px;box-shadow:0 12px 28px -18px #8a620080}
+.seg button{position:relative;z-index:1;flex:1 1 auto;background:none!important;padding:0 4px;height:46px;font-size:14px;line-height:1.2;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.seg button+button::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:1px;background:#e9dec8}.seg [aria-pressed=true]::before,.seg [aria-pressed=true]+button::before{opacity:0}.seg svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}.seg [aria-pressed=true] svg{stroke:#fcd23f}.seg [aria-pressed=true] .cr{fill:#fcd23f}.seg [aria-pressed=true]{font-weight:700}.seg [data-k0=y]{font-size:13px;gap:4px;padding:0 2px}.seg [data-k0=y] svg{width:17px;height:17px}@media(max-width:374px){.seg [data-k0=y] svg{display:none}}
+.th{position:absolute;top:4px;bottom:4px;background:linear-gradient(180deg,#37332d,#1f1d1a);border-radius:23px}
+@media(max-width:859px){.lg{display:none}}@media(min-width:860px){.sm{display:none}}
+.fig svg{width:100%;display:block;border-radius:var(--r);background:#f3f6fa}.fig p{margin-top:12px;font-size:15px}
+.fig .bl{color:#1539e0}.zen{margin:18px 0}.zen ol{margin:12px 0;padding-left:2.2em}.zen li{padding:5px 0;overflow-wrap:anywhere}.zen small{display:block;color:var(--sub);font-size:13px}.zen .y{background:var(--pale);border-radius:8px;padding:5px 8px}.zb{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;background:#171717;color:#ffd928;border-radius:20px;padding:2px 10px}.hl .bs{filter:grayscale(.5) opacity(.5)}.fig .on{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.72}}.fig text.hi{fill:#fff;font-size:14px;stroke:none}.fig text.pl{fill:#ffd928;font-size:13px;stroke:none}
+.fig text{font:700 12px "Zen Kaku Gothic New",sans-serif;fill:#171717;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.list{margin-top:12px}
+.card{border-bottom:1px solid var(--line)}
+.card>button{display:grid;grid-template-columns:52px minmax(0,1fr) 20px;gap:16px;align-items:center;width:100%;text-align:left;background:none;padding:16px 0;border-radius:12px;font-weight:400;font-size:15px;line-height:1.6}
+.card>button:active,.pl button:active{transform:none;opacity:.6}
+.card b.t{display:block;font-size:17px;font-weight:700;line-height:1.45}.card small{font-size:13px;color:var(--sub);display:block}
+.sw{width:52px;height:52px;display:block}.card>button::after{content:"";width:8px;height:8px;border:solid #9a9aa4;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin-bottom:4px;transition:transform .25s var(--e)}.card.sel>button::after{transform:rotate(-135deg);margin:4px 0 0}
+.in{padding:4px 0 26px}.in .fig{max-width:420px;margin-bottom:16px}
+.in dl{margin:0}.in dl>div{display:grid;grid-template-columns:7.8em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.in dt{font-weight:500;color:var(--sub);font-size:14px;line-height:1.9}.in dd{margin:0}
+.lead{font-size:17px;font-weight:700;line-height:1.65;background:var(--pale);border-radius:var(--r);padding:16px 18px;margin-bottom:26px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;list-style:none;border-top:1px solid var(--line)}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid #9a9aa4;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 6px 4px 12px;flex:none;transition:transform .25s var(--e)}details[open]>summary::after{transform:rotate(-135deg)}
+.note{background:var(--soft);border-radius:var(--r);padding:16px 18px;margin-top:18px}
+.lk{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border-radius:12px;padding:8px 0;line-height:1.5;font-size:15px}.lk .pic{width:46px;height:56px;border-radius:10px}
+/* ランキング */
+.now{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.now li,.pl{background:#fffefb;border:1px solid #f3ead8;box-shadow:var(--sh);border-radius:var(--r);transition:border-color .2s,box-shadow .25s,transform .25s var(--e)}
+@media(hover:hover){.now li:hover,.pl:hover{border-color:#e4dcb8;box-shadow:0 14px 32px -20px #8a6d0059;transform:translateY(-2px)}}
+.now li{position:relative;display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;padding:16px 16px 8px 8px;overflow:hidden;background:radial-gradient(circle at 104% -6%,#ffeeb8 0 74px,transparent 75px),radial-gradient(circle at 78% 122%,#fff4d2 0 92px,transparent 93px),#fffefb}
+.now li:first-child{background:radial-gradient(circle at 104% -6%,#ffe28299 0 92px,transparent 93px),radial-gradient(circle at 74% 124%,#ffeaa8 0 112px,transparent 113px),linear-gradient(115deg,#fffefb 45%,#fff3cf)}
+.no{display:grid;justify-items:center;align-content:center;align-self:stretch;margin-right:14px;border-right:1px solid #eee2c8;font-size:10px;font-weight:700;letter-spacing:.06em;line-height:1.3;color:#946400}.no svg{width:22px;height:20px}.no b{display:grid;place-items:center;width:66px;height:60px;margin-top:2px;border-radius:52% 48% 46% 54%/55% 50% 50% 45%;background:#fff1c4;color:var(--ink);font-size:40px;font-weight:900;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.now li:first-child .no b{font-size:50px;background:#ffe9a3}.crs{fill:#fbc21c;stroke:#fbc21c;stroke-width:1.6;stroke-linejoin:round}
+.ar{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 6px 14px -6px #8a620080;display:grid;place-items:center}.ar::after{content:"";width:7px;height:7px;border:solid var(--ink);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);margin-left:-3px}
+.now .main::after{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--r)}.now .main:active{transform:none}.now .acts{margin-top:8px;border-top:1px solid #f0e4c9}.now .acts a+a,.now .acts button+a{position:relative;z-index:2}
+.rkb{display:inline-flex;align-items:center;gap:5px;margin-top:6px;background:#ffe9a3;border-radius:20px;padding:1px 11px 1px 8px;font-size:12px;font-weight:700}.rkb svg{width:15px;height:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--sub)}
+.bdg{background:var(--pale);color:var(--ink);font-weight:700;font-size:12px;border-radius:20px;padding:2px 10px}
+.now .meta{padding-right:44px}.now h3{font-size:17px;line-height:1.5;font-weight:700;margin-top:7px;overflow-wrap:anywhere;word-break:auto-phrase}.now li:first-child h3{font-size:19px}.br{font-size:14px;color:var(--sub);margin-top:2px}
+.pic{width:84px;height:100px;flex:none;object-fit:cover;border-radius:14px;display:block;background:var(--soft)}
+.ph,.go2{display:flex;align-items:center;min-height:40px;font-size:14px;font-weight:500}
+.acts{display:flex;flex-wrap:wrap;column-gap:18px}.go2{background:none!important;padding:0;border-radius:4px;text-decoration:underline;text-decoration-color:#d3c6ab;text-underline-offset:4px}
+.pl{padding:12px 14px 6px}.list.pp{display:grid;gap:12px}.pl button{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;width:100%;text-align:left;background:none!important;padding:0;font-weight:400;font-size:15px;line-height:1.6;border-radius:12px}.pl b{display:block;font-size:16px;font-weight:700;line-height:1.5}.pl .ph{margin-left:100px}
+.aw{display:inline-block;background:var(--pale);font-size:13px;font-weight:500;border-radius:7px;padding:1px 9px;margin-top:5px}
+@media(min-width:860px){.g2{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-items:start}.g2.pp{column-gap:14px}.now{grid-template-columns:1fr 1fr;gap:16px}.now li{grid-template-columns:120px minmax(0,1fr);padding:20px 76px 12px 14px}.now .meta{padding:0}.ar{top:50%;right:22px;width:42px;height:42px;margin-top:-21px}.now li:first-child{grid-column:1/-1}.now li:first-child h3{font-size:24px}}
+.rk{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;margin:8px 0 18px}.rk th,.rk td{text-align:left;vertical-align:top;padding:11px 8px 11px 0;border-top:1px solid var(--line);font-weight:400}.rk thead th{color:var(--sub);border:0;padding-bottom:4px}.rk tr>:first-child{width:23%;font-weight:700}
+.sec{margin-top:44px}
+.fd{display:flex;align-items:center;gap:7px;padding:0 15px 0 12px;font-size:14px;color:#6b6459;white-space:nowrap}.fd svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+.it{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center;margin-top:14px}.it .pic{width:104px;height:132px;background:#fff}.it h2{font-size:21px;line-height:1.45}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}.yn>div{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.yn b{display:block;font-size:16px}
+.bk{padding:0 14px 0 8px;background:#fff!important;border:1px solid var(--line);font-size:14px;display:inline-flex;align-items:center;gap:4px}.bk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.facts{margin:0}.facts>div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.facts dt{color:var(--sub);font-size:14px;line-height:1.9}.facts dd{margin:0}
+@media(max-width:350px){.fd{font-size:12px;padding:0 11px 0 9px}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair label{font-size:14px;color:var(--sub);display:block}.pair label+label{margin-top:10px}.pair select{color:var(--ink);margin-top:4px}
+.cmp .r{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;padding:16px 0;border-top:1px solid var(--line)}.cmp .r>h4{grid-column:1/-1;margin:0;font-size:13px;font-weight:500;color:var(--sub);line-height:1.5}.cmp .top{border:0;padding-top:0}.cmp .pic{width:100%;max-width:200px;height:150px;margin-bottom:12px}.cmp .sw{width:84px;height:84px}
+.price{font-size:22px;font-weight:700;line-height:1.4}.bar{display:block;height:6px;border-radius:3px;background:var(--pop);margin:6px 0}
+.set{display:flex;flex-wrap:wrap;gap:6px}.set span,.tag{background:var(--soft);border-radius:8px;padding:2px 10px;font-size:14px;display:inline-block}.set .both{background:var(--pale);font-weight:700}
+.pr{padding:18px 0;border-top:1px solid var(--line);display:grid;gap:10px;align-content:start}
+.row{display:flex;gap:8px;align-items:center}.row button{flex:none}
+.cols{display:grid;gap:4px 44px;margin-top:22px}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+footer{background:var(--soft);padding:24px 0;margin-bottom:-18px}footer p{font-size:13px;color:var(--sub);max-width:60em}
+</style>
+<main id="app"></main>
+<footer><div class="w"><details id="put"><summary>ホーム画面に置く</summary><button class="go" id="inst" hidden>ホーム画面に追加</button><dl><dt>iPhone</dt><dd>Safariで開いて、共有ボタンから「ホーム画面に追加」を押す。</dd><dt>Android</dt><dd>Chromeで開いて、右上のメニューから「ホーム画面に追加」を押す。</dd></dl></details><p><b>これは試作です。</b>成分の説明と「根拠の目安」は出典の確認前の仮の内容で、診断や治療の代わりにはなりません。強い赤み、痛み、腫れ、かゆみが続くときは皮膚科へ。入力した内容は、この端末のブラウザにだけ保存されます。</p></div></footer>
+
+<script>
+{
+/* ===== 成分データ：ここに足すと、辞典・比較・照合のすべてに出ます =====
+ n名前 al別名 z働く場所 one一言 m例え how仕組み no期待しすぎないで st始め方 lab成分表の書かれ方 ir刺激0-3 ev根拠 re照合用 */
+const D=[
+{id:'cer',n:'セラミド',al:'セラミドNP・APなど',z:'mortar',one:'つっぱりや乾燥が気になる人に',m:'細胞と細胞をつなぐ、接着剤のような油',how:'角質の細胞どうしのすき間を埋める油分の主役。水分が逃げるのと、刺激が入るのを防ぐ。',no:'一度塗れば治るものではなく、続けて支える成分。',st:'朝晩、洗顔のあとすぐ。',lab:'セラミドNP、セラミドAP、セラミドEOP など',ir:0,ev:'中くらい',re:/^セラミド|ヘキサデシロキシPGヒドロキシエチルヘキサデカナミド/},
+{id:'ha',n:'ヒアルロン酸',al:'ヒアルロン酸Na',z:'film',one:'水分が足りないと感じる人に',m:'水をたっぷり含むスポンジ',how:'肌の表面で水分を抱え込み、うるおいを保つ。',no:'フタをしないと乾きやすい。バリアの材料にはならない。',st:'化粧水や美容液で。上から乳液やクリームを重ねる。',lab:'ヒアルロン酸Na、加水分解ヒアルロン酸、アセチルヒアルロン酸Na',ir:0,ev:'中くらい',re:/ヒアルロン酸/},
+{id:'gly',n:'グリセリン',al:'',z:'film',one:'乾燥対策の基本',m:'水分を引きよせて、肌にとどめる',how:'水となじみやすく、角質の水分を保つ。多くの商品に入る定番。',no:'濃いとベタつきを感じることがある。',st:'化粧水や乳液に入っていることが多い。',lab:'グリセリン、濃グリセリン',ir:0,ev:'強め',re:/^(濃)?グリセリン$/},
+{id:'vas',n:'ワセリン',al:'',z:'film',one:'とにかく乾く所に',m:'肌にかけるラップ',how:'表面をおおって、水分の蒸発を減らす。',no:'水分を足す力はない。皮脂の多い所では重いことも。',st:'乾く所だけ、最後に薄く。',lab:'ワセリン、白色ワセリン',ir:0,ev:'強め',re:/ワセリン/},
+{id:'squ',n:'スクワラン',al:'',z:'film',one:'軽めの油分がほしい人に',m:'軽い油で乾燥を防ぐ',how:'皮脂に近い油分で表面をおおい、乾燥を防ぐ。',no:'水分は足せない。',st:'保湿の最後に1〜2滴。',lab:'スクワラン',ir:0,ev:'少なめ',re:/^スクワラン$/},
+{id:'pan',n:'パンテノール',al:'プロビタミンB5',z:'mortar',one:'ゆらいだ肌を落ち着かせたい人に',m:'荒れた肌が整うのを助ける',how:'水分を引きよせ、荒れた角質が整うのを助ける。',no:'ニキビそのものを治す成分ではない。',st:'朝晩使いやすい。',lab:'パンテノール',ir:0,ev:'中くらい',re:/パンテノール/},
+{id:'cica',n:'CICA',al:'ツボクサ',z:'vessel',one:'赤みやゆらぎが気になる人に',m:'荒れた肌を落ち着かせる',how:'ツボクサの成分が、荒れた肌を整えるのを助けるとされる。',no:'商品ごとの差が大きい。精油入りだと刺激になることも。',st:'香料や精油のないものから。',lab:'ツボクサエキス、マデカッソシド、アシアチコシド、マデカシン酸',ir:0,ev:'少なめ',re:/ツボクサ|マデカ|アシアチ/},
+{id:'gk',n:'グリチルリチン酸2K',al:'甘草由来',z:'vessel',one:'肌荒れを防ぎたい人に',m:'肌荒れを防ぐ',how:'炎症をおさえる働きがあり、薬用化粧品の有効成分によく使われる。',no:'できてしまったニキビ跡は消せない。',st:'朝晩使いやすい。',lab:'グリチルリチン酸2K、グリチルリチン酸ジカリウム',ir:0,ev:'中くらい',re:/グリチルリチン酸/},
+{id:'aza',n:'アゼライン酸',al:'AZA',z:'pore',one:'ニキビも赤みも気になる人に',m:'毛穴の詰まりと、ニキビの菌をおさえる',how:'毛穴の詰まりと、ニキビに関わる菌や炎症に働く。跡の色にも使われる。',no:'日本では化粧品の成分で、ニキビの薬としては認められていない。始めはピリつきやすい。',st:'週2〜3回の夜から。',lab:'アゼライン酸、アゼロイルジグリシンK',ir:2,ev:'強め',re:/アゼライン酸|アゼロイル/},
+{id:'nia',n:'ナイアシンアミド',al:'ビタミンB3',z:'melanin',one:'毛穴・皮脂・跡の色をまとめて見たい人に',m:'シミのもとが表面に広がるのをおさえる',how:'メラニンが表面の細胞へ渡るのをおさえ、バリア作りも助ける。',no:'凹んだ跡には効かない。高濃度は赤くなる人もいる。',st:'2〜5%くらいの低めから。',lab:'ナイアシンアミド、ニコチン酸アミド',ir:1,ev:'中くらい',re:/ナイアシンアミド|ニコチン酸アミド/},
+{id:'sa',n:'サリチル酸',al:'BHA',z:'pore',one:'毛穴の詰まりが気になる人に',m:'毛穴に詰まった角質をゆるめる',how:'油になじんで毛穴に入り、たまった角質をはがれやすくする。',no:'使いすぎると乾燥する。アスピリンで過敏症が出た人は避ける。',st:'週1〜2回から。ほかの角質ケアと重ねない。',lab:'サリチル酸',ir:2,ev:'中くらい',re:/^サリチル酸$/},
+{id:'vc',n:'ビタミンC',al:'アスコルビン酸',z:'melanin',one:'茶色い跡やくすみが気になる人に',m:'シミのもとが作られるのをおさえる',how:'メラニンを作る流れをおさえ、酸化も防ぐ。',no:'不安定で、濃いものはしみやすい。',st:'低めの濃度から。日焼け止めとセットで。',lab:'アスコルビン酸',ir:2,ev:'中くらい',re:/^アスコルビン酸$/},
+{id:'vcd',n:'ビタミンC誘導体',al:'VCエチル・APPSなど',z:'melanin',one:'ビタミンCをおだやかに始めたい人に',m:'使いやすくしたビタミンC',how:'壊れやすいビタミンCを安定させ、なじみやすくしたもの。',no:'種類で性質が違う。乾燥を感じる人もいる。',st:'朝晩どちらでも。日焼け止めも使う。',lab:'アスコルビルグルコシド、3-O-エチルアスコルビン酸、リン酸アスコルビルMg など',ir:1,ev:'中くらい',re:/アスコルビル|エチルアスコルビン酸/},
+{id:'txa',n:'トラネキサム酸',al:'',z:'melanin',one:'茶色い跡を増やしたくない人に',m:'シミのもとを作る合図を止める',how:'メラニンを作らせる合図をおさえるとされる。',no:'いまある跡をすぐ消すものではない。',st:'朝晩使いやすい。日焼け止めも使う。',lab:'トラネキサム酸',ir:0,ev:'中くらい',re:/トラネキサム酸/},
+{id:'arb',n:'アルブチン',al:'',z:'melanin',one:'シミやくすみを防ぎたい人に',m:'シミのもとが作られるのをおさえる',how:'メラニンを作る酵素の働きをおさえる。',no:'赤い跡や凹みには向かない。',st:'朝晩。日焼け止めも使う。',lab:'アルブチン、α-アルブチン',ir:0,ev:'中くらい',re:/アルブチン/},
+{id:'glu',n:'グルタチオン',al:'',z:'melanin',one:'くすみが気になり、話題の成分を知りたい人に',m:'肌のサビつき（酸化）を防ぐ',how:'酸化を防ぎ、メラニンの種類にも関わるとされる。',no:'塗った場合の研究はまだ少なめ。',st:'ほかの成分を整えてからの追加で。',lab:'グルタチオン',ir:0,ev:'少なめ',re:/グルタチオン/},
+{id:'ret',n:'レチノール',al:'ビタミンA',z:'collagen',one:'毛穴やハリが気になる人に',m:'肌の生まれ変わりを早める',how:'角質の入れ替わりを促し、続けるとハリにも関わる。',no:'赤みや皮むけが出やすい。妊娠中や妊娠を考えているときは避ける。',st:'夜だけ、週1〜2回から。朝は日焼け止め必須。',lab:'レチノール、パルミチン酸レチノール、レチナール',ir:3,ev:'中くらい',re:/レチノール|レチナール/,preg:1},
+{id:'bak',n:'バクチオール',al:'植物由来',z:'collagen',one:'レチノールが心配な人に',m:'レチノールのおだやか版と言われる植物成分',how:'レチノールに似た変化が報告されている植物由来の成分。',no:'研究の数は少なめ。妊娠中の安全性の情報も限られる。',st:'夜から少しずつ。',lab:'バクチオール',ir:1,ev:'少なめ',re:/バクチオール/,preg:1},
+{id:'aha',n:'AHA',al:'グリコール酸・乳酸',z:'brick',one:'ごわつきが気になる人に',m:'表面の古い角質をはがれやすくする',how:'表面の古い角質どうしの結びつきをゆるめる。',no:'しみやすく、やりすぎるとつっぱる。',st:'週1回から。朝は日焼け止めを塗る。',lab:'グリコール酸、乳酸、マンデル酸',ir:3,ev:'中くらい',re:/^(グリコール酸|乳酸|マンデル酸)$/},
+{id:'pha',n:'PHA',al:'グルコノラクトンなど',z:'brick',one:'やさしめの角質ケアを試したい人に',m:'古い角質をゆっくりやわらげる',how:'分子が大きめで、表面でおだやかに働くとされる角質ケア。',no:'おだやかでも、荒れているときは休む。',st:'週1〜2回から。',lab:'グルコノラクトン、ラクトビオン酸',ir:1,ev:'少なめ',re:/グルコノラクトン|ラクトビオン酸/},
+{id:'zn',n:'PCA亜鉛',al:'',z:'pore',one:'テカリが気になる人に',m:'皮脂のベタつきをおさえる',how:'皮脂によるベタつきをおさえる目的で使われる。',no:'皮脂を止めるものではない。',st:'化粧水や美容液で。',lab:'PCA亜鉛',ir:0,ev:'少なめ',re:/PCA亜鉛|ピロリドンカルボン酸亜鉛/},
+{id:'clay',n:'クレイ',al:'カオリンなど',z:'pore',one:'皮脂やざらつきを落としたい人に',m:'余分な皮脂を吸い取る泥',how:'細かい粒が、余分な皮脂や汚れを吸いつける。',no:'使いすぎると乾燥する。',st:'週1回、Tゾーンだけ。',lab:'カオリン、ベントナイト、モロッコ溶岩クレイ',ir:1,ev:'少なめ',re:/カオリン|ベントナイト|クレイ/},
+{id:'gal',n:'ガラクトミセス',al:'SK-IIのピテラと同じ種類',z:'film',one:'キメやうるおいを整えたい人に',m:'うるおいを与える、酵母の発酵液',how:'酵母の一種を発酵させてこした液。うるおいを与え、キメを整える。',no:'ニキビを治す成分ではない。ピリつく人もいる。',st:'あご下で試してから、週2〜3回。',lab:'ガラクトミセス培養液',ir:1,ev:'少なめ',re:/ガラクトミセス/},
+{id:'pdrn',n:'PDRN',al:'サーモン由来など',z:'film',one:'韓国コスメの話題の成分を知りたい人に',m:'DNAを細かくした、うるおい成分',how:'DNAを細かくした成分。化粧品では主に保湿やハリ感の目的で使われる。',no:'美容医療の注射とは別物。塗った場合の研究は少なめ。',st:'急がず、保湿が整ってから。',lab:'DNA-Na、加水分解DNA など',ir:0,ev:'少なめ',re:/DNA/},
+{id:'dok',n:'ドクダミ',al:'韓国のハートリーフ',z:'vessel',one:'ゆらぎやすい肌に、韓国コスメを試したい人に',m:'肌を整える薬草のエキス',how:'植物エキス。肌を整える目的で使われる。',no:'植物でも合わない人はいる。',st:'化粧水から。',lab:'ドクダミエキス',ir:0,ev:'少なめ',re:/ドクダミ/},
+{id:'ve',n:'ビタミンE',al:'トコフェロール',z:'film',one:'乾燥と酸化が気になる人に',m:'油のサビつき（酸化）を防ぐ',how:'油の酸化を防ぐ。商品の品質を保つ目的でも入る。',no:'少量だと、肌への働きより品質保持が目的のことも多い。',st:'多くの商品に入っている。',lab:'トコフェロール、酢酸トコフェロール',ir:0,ev:'中くらい',re:/トコフェロール/},
+{id:'eth',n:'エタノール',al:'アルコール',z:'film',one:'さっぱり感のもと。しみやすい人は確認を',m:'さっぱり感を出すアルコール',how:'成分を溶かしたり、清涼感を出したりする。',no:'敏感なときは、しみたり乾いたりしやすい。',st:'しみる人は、成分表の前のほうにあるものを避ける。',lab:'エタノール、無水エタノール、変性アルコール',ir:2,ev:'中くらい',re:/^(無水)?エタノール$|変性アルコール/,chk:1},
+{id:'men',n:'メントール',al:'',z:'film',one:'スーッとするもと。赤みがある人は確認を',m:'スーッと冷たく感じさせる',how:'冷たさを感じる神経を刺激する。温度を下げるわけではない。',no:'赤みが治まるわけではない。',st:'ほてりやヒリつきがあるときは避ける。',lab:'メントール、l-メントール、ハッカ油',ir:2,ev:'中くらい',re:/メントール|ハッカ油/,chk:1},
+{id:'fra',n:'香料・精油',al:'',z:'film',one:'香りのもと。かぶれやすい人は確認を',m:'香りをつける',how:'香りをつける。「香料」には複数の成分がまとめて入ることがある。',no:'人によって、かぶれの原因になる。',st:'荒れているときは無香料を選ぶ。',lab:'香料、ラベンダー油、オレンジ油、ティーツリー葉油 など',ir:2,ev:'中くらい',re:/^香料$|ラベンダー油|オレンジ(果皮)?油|ベルガモット|ティーツリー|リモネン|リナロール/,chk:1},
+{id:'uv',n:'日焼け止めの成分',al:'酸化亜鉛・酸化チタンなど',z:'film',one:'跡を濃くしたくない人は必ず',m:'紫外線から守る、肌の日傘',how:'紫外線をはね返したり吸収したりして、跡の色が濃くなるのを防ぐ。',no:'量が少ないと表示どおりの力は出ない。',st:'毎朝。汗をかいたら塗り直す。',lab:'酸化亜鉛、酸化チタン、メトキシケイヒ酸エチルヘキシル など',ir:0,ev:'強め',re:/^酸化亜鉛$|^酸化チタン$|メトキシケイヒ酸/}
+];
+/* ===== 成分データその2：1行に1成分。いちばん下に足していけばOK =====
+ 名前|別名|グループ|場所|一言|例え|仕組み|期待しすぎないで|刺激0-3|根拠0-2|照合（;で区切る。=はぴったり同じ）|印
+ 場所 f表面 m角質のすき間 b角質 p毛穴 l色素 v赤み cハリ ／ 印 p妊娠中は避ける d医師に相談 k防腐剤・香料など */
+const MORE=`アセチルヒアルロン酸|スーパーヒアルロン酸|うるおす|f|しっとり感が長く続いてほしい人に|肌になじみやすいヒアルロン酸|ヒアルロン酸を肌になじみやすくしたもの。表面で水分を抱える。|フタをしないと乾きやすい。|0|1|アセチルヒアルロン酸
+BG|ブチレングリコール|うるおす|f|さらっとした保湿が好きな人に|さらっとした保湿成分|保湿しながら、ほかの成分を溶かす役もする。|これだけで強い保湿にはならない。|0|1|=BG;ブチレングリコール
+アミノ酸|セリン・アルギニンなど|うるおす|b|肌の中の水分を保ちたい人に|肌にもともとある、うるおい成分|角質にもともとある、水分を保つ成分の仲間。|水で流れやすいので、フタも必要。|0|1|=セリン;=アルギニン;=グリシン;=プロリン;=アラニン;=ベタイン
+PCA-Na|ピロリドンカルボン酸Na|うるおす|b|基本の保湿をしたい人に|肌にもともとある、うるおい成分|角質にもともとある保湿成分で、水分を引きよせる。|フタの役割はない。|0|1|=PCA-Na;=PCA;ピロリドンカルボン酸Na
+コラーゲン|水溶性コラーゲンなど|うるおす|f|しっとりさせたい人に|表面でうるおいを守る膜|粒が大きく、主に表面でうるおいを保つ。|塗っても、肌の奥のコラーゲンが増えるわけではない。|0|1|コラーゲン
+エラスチン|加水分解エラスチン|うるおす|f|なめらかな手触りにしたい人に|表面でうるおいを守る膜|表面でうるおいを保つ。|塗っても、肌の弾力のもとが増えるわけではない。|0|0|エラスチン
+プロテオグリカン|サケの鼻軟骨など|うるおす|f|みずみずしさがほしい人に|水分をたっぷり抱える|糖がたくさんついた形で、水分を抱える。|研究は多くない。|0|0|プロテオグリカン
+トレハロース|糖の一種|うるおす|f|乾燥しやすい環境にいる人に|水分を逃がしにくくする糖|乾燥に強い生き物も持つ糖。水分を保つ。|単独で大きな変化は期待しにくい。|0|0|トレハロース
+ポリグルタミン酸|納豆のネバネバ|うるおす|f|うるおいの膜がほしい人に|納豆のネバネバで、うるおいの膜を作る|表面に膜を作り、水分を保つ。|重ねるとヨレることも。|0|0|ポリグルタミン酸
+ベータグルカン|酵母・キノコなど|うるおす|f|ゆらぎやすく乾く人に|うるおいを守る膜を作る|表面でうるおいを保ち、肌を守る。|ニキビを治す成分ではない。|0|0|グルカン
+エクトイン|微生物が作る成分|うるおす|f|乾燥や刺激から守りたい人に|水分を集めて、乾燥から守る|水分をまわりに集めて、乾燥から守るとされる。|日焼け止めの代わりにはならない。|0|1|エクトイン
+グリセリルグルコシド|糖とグリセリン|うるおす|f|みずみずしい保湿が好きな人に|みずみずしい保湿成分|糖とグリセリンがつながった保湿成分。|人での研究は多くない。|0|0|グリセリルグルコシド
+シロキクラゲ多糖体|白きくらげ|うるおす|f|プルッとした感触が好きな人に|水を抱える、白きくらげの成分|水分を多く抱え、とろみのあるうるおい膜を作る。|フタの力は弱め。|0|0|シロキクラゲ
+リピジュア|ポリクオタニウム-51|うるおす|f|うるおいが続いてほしい人に|うるおいが続きやすい保湿成分|細胞の膜に似た構造で、表面に水分を保つ。|荒れを治す成分ではない。|0|1|ポリクオタニウム-51;ポリクオタニウム-61
+グリシルグリシン|アミノ酸が2つ|ニキビ・皮脂|p|開いた毛穴が気になる人に|開いた毛穴を目立ちにくくする|アミノ酸2つの成分。開き毛穴を目立ちにくくする目的で使われる。|研究は限られ、詰まった角栓を取る成分ではない。|1|0|グリシルグリシン
+尿素|ひじやかかと用にも|うるおす|b|硬くごわつく所に|硬くなった角質をやわらかくする|水分を抱え、多めだと硬い角質をやわらかくする。|荒れた所や顔の赤い所にはしみやすい。|2|2|=尿素
+ヘパリン類似物質|ヒルドイドの成分|うるおす|b|乾燥がひどい人に|水分を引きよせて、ためておく|水となじみやすく、角質の水分を保つ。|処方薬は治療のためのもの。美容目的でもらうものではない。|0|1|ヘパリン類似物質
+カタツムリ粘液|スネイル|うるおす|f|韓国コスメの定番を試したい人に|とろっとした、うるおい成分|カタツムリの分泌液をろ過したもの。主に保湿。|跡が消えるという根拠は少なめ。|0|0|カタツムリ
+はちみつ||うるおす|f|しっとり系が好きな人に|水分を引きよせる|糖が水分を引きよせる。|食べるはちみつを顔に塗るのとは別。ハチ製品が合わない人は注意。|0|0|ハチミツ;はちみつ
+ロイヤルゼリー|ミツバチ由来|うるおす|f|しっとり系が好きな人に|うるおいを与える|保湿目的で使われる。|ハチ製品のアレルギーがある人は避ける。|1|0|ローヤルゼリー;ロイヤルゼリー
+温泉水|アベンヌなど|うるおす|f|シュッと水分を足したい人に|ミネラルを含む水|ミネラルを含む水。|吹きかけただけだと、かえって乾くことも。保湿を重ねる。|0|0|温泉水
+海洋深層水|独島の水など|うるおす|f|さっぱりした化粧水が好きな人に|ミネラルを含む海の水|ミネラルを含む水。|普通の水との差を示す研究は少なめ。|0|0|海洋深層水;=海水
+白樺樹液|韓国コスメに多い|うるおす|f|軽いうるおいが好きな人に|木からとれる、うるおい水|水の代わりや保湿の目的で使われる。|花粉症でシラカバに反応する人は、念のため試してから。|0|0|シラカ;シラカンバ
+セラミド機能成分|キュレルなど|守る|m|つっぱりやすい敏感肌の人に|セラミドの代わりをする成分|セラミドに似た形で、すき間を補う。|肌のセラミドと同じものではない。|0|1|ヘキサデシロキシPG;セチルPGヒドロキシエチルパルミタミド
+コレステロール||守る|m|バリアを支えたい人に|セラミドと一緒に、細胞のすき間を埋める|セラミドや脂肪酸と一緒に、すき間を埋める。|単独より、セラミドと一緒が向く。|0|1|=コレステロール
+脂肪酸|ステアリン酸など|守る|m|バリアを支えたい人に|セラミドと一緒に、細胞のすき間を埋める|すき間を埋める油分の仲間。|クリームを固める目的で入ることも多い。|0|1|=ステアリン酸;=リノール酸;=パルミチン酸
+シアバター|シア脂|守る|f|しっかり乾く人に|こってりした油で乾燥を防ぐ|表面をおおって、水分の蒸発を減らす。|脂性肌には重いことも。|0|1|シア脂;シアバター
+ホホバ油|ホホバ種子油|守る|f|なじみのいい油分がほしい人に|なじみのいい油で乾燥を防ぐ|表面をなめらかにし、乾燥を防ぐ。|塗りすぎるとベタつく。|0|1|ホホバ
+アルガン油||守る|f|乾燥とごわつきが気になる人に|つやを出し、乾燥を防ぐ油|油分で表面をおおう。|ニキビができやすい人は少量から。|0|0|アルガニア;アルガン
+椿油|カメリアオイル|守る|f|しっとり系が好きな人に|つやを出し、乾燥を防ぐ油|油分で表面をおおう。|ニキビができやすい人は少量から。|0|0|ツバキ;カメリア
+メドウフォーム油||守る|f|しっとり長持ちさせたい人に|酸化しにくい油で乾燥を防ぐ|油分で水分の蒸発を防ぐ。|水分は足せない。|0|0|メドウフォーム
+馬油||守る|f|昔ながらの保湿が好きな人に|とけやすい油で乾燥を防ぐ|油分で表面をおおう。|においや酸化に注意。|0|0|馬油
+ミネラルオイル|精製した鉱物油|守る|f|水分を逃がしたくない人に|うすい膜で水分を逃がさない|表面をおおって、水分の蒸発を減らす。|精製されたものは肌に悪いわけではない。水分は足せない。|0|2|=ミネラルオイル;流動パラフィン
+ジメチコン|シリコーン|守る|f|さらっとした手触りが好きな人に|手触りをさらさらにする|表面をなめらかにし、うすい膜を作る。|毛穴をふさぐと言われがちだが、通常は心配しすぎなくていい。|0|1|ジメチコン;シクロヘキサシロキサン;シクロペンタシロキサン
+アラントイン||落ち着かせる|v|肌荒れを防ぎたい人に|肌荒れを防ぐ|肌荒れを防ぐ有効成分としても使われる。|強い炎症をおさえる薬ではない。|0|1|アラントイン
+アズレン|青い成分|落ち着かせる|v|ゆらぎやすい人に|荒れた肌を落ち着かせる青い成分|炎症をおさえる働きがあるとされる。|原因を取りのぞくものではない。|0|0|アズレン;グアイアズレン
+マデカッソシド|ツボクサの成分|落ち着かせる|v|赤みやゆらぎが気になる人に|CICAの中の、肌を整える成分|ツボクサから取り出した、肌を整える成分。|薬のように赤みを消すものではない。|0|1|マデカッソシド
+TECA|ツボクサの濃縮成分|落ち着かせる|v|CICAをしっかり試したい人に|CICAの大事な成分を集めたもの|ツボクサの主な成分をまとめたもの。|商品に精油やレチノールが入ることもあるので、全成分を見る。|0|0|アシアチコシド;アシアチン酸;マデカシン酸
+プロポリス|ミツバチ由来|落ち着かせる|f|ツヤと保湿がほしい人に|ハチの巣からとれる、うるおい成分|ハチが集めた樹脂のエキス。保湿し、肌を整える。|かぶれの原因になることがある。ハチ製品が合わない人は避ける。|1|0|プロポリス
+ヒスチジン|アミノ酸の一種|落ち着かせる|b|うるおいを保ちたい人に|肌のうるおいに関わるアミノ酸|角質のうるおいに関わるアミノ酸。|塗った場合の研究は少なめ。|0|0|ヒスチジン
+ピリドキシンHCl|ビタミンB6|ニキビ・皮脂|p|皮脂と肌荒れが気になる人に|皮脂と肌荒れを防ぐビタミン|皮脂や肌荒れを防ぐ目的で使われる。|ニキビを治す薬ではない。|0|0|ピリドキシン
+シアノコバラミン|ビタミンB12|落ち着かせる|f|整える系の成分を知りたい人に|赤い色のビタミン|うるおいを整える目的で使われる。赤い色はこの成分のことも。|塗った場合の研究は少なめ。|0|0|シアノコバラミン
+アスコルビルグルコシド|AA-2G、ビタミンC誘導体|くすみ・跡|l|はじめてのビタミンCに|ゆっくり働く、おだやかなビタミンC|肌の上で少しずつビタミンCに変わる。水になじむ。|変化はゆっくり。|0|1|アスコルビルグルコシド;アスコルビン酸2-グルコシド;アスコルビン酸 2-グルコシド
+リン酸アスコルビルMg|APM、ビタミンC誘導体|くすみ・跡|l|跡の色が気になる人に|安定していて使いやすいビタミンC|水になじむ、安定したビタミンC。|高濃度だと乾燥を感じることも。|1|1|リン酸アスコルビルMg;リン酸L-アスコルビルマグネシウム
+リン酸アスコルビルNa|APS、ビタミンC誘導体|くすみ・跡|l|皮脂とくすみが気になる人に|皮脂も気になる人向けのビタミンC|水になじむビタミンC。皮脂ケアの目的でも使われる。|高濃度だと乾燥を感じることも。|1|1|=リン酸アスコルビルNa
+3-O-エチルアスコルビン酸|VCエチル、ビタミンC誘導体|くすみ・跡|l|くすみをしっかり見たい人に|早く働くとされるビタミンC|形を変えずに働くとされるビタミンC誘導体。|高濃度は刺激やかぶれに注意。|1|1|エチルアスコルビン酸
+テトラヘキシルデカン酸アスコルビル|VC-IP、ビタミンC誘導体|くすみ・跡|l|乾燥肌でビタミンCを使いたい人に|油になじむ、しっとりしたビタミンC|油になじむビタミンC。しっとりめ。|脂性肌には重いことも。|0|0|テトラヘキシルデカン酸アスコルビル;テトラ2-ヘキシルデカン酸アスコルビル
+パルミチン酸アスコルビルリン酸3Na|APPS、ビタミンC誘導体|くすみ・跡|l|ビタミンCに慣れている人に|水にも油にもなじむビタミンC|水と油の両方になじむビタミンC。|壊れやすく、乾燥やヒリつきを感じる人もいる。|1|0|パルミチン酸アスコルビルリン酸
+コウジ酸||くすみ・跡|l|シミやくすみを防ぎたい人に|シミのもとが作られるのをおさえる|メラニンを作る酵素に必要な銅をつかまえる。|人によって、かぶれることがある。|1|1|コウジ酸
+4MSK|資生堂の成分|くすみ・跡|l|シミを防ぎたい人に|シミのもとをおさえ、古い角質も整える|メラニンを作るのをおさえ、たまった角質にも働くとされる。|いまあるシミをすぐ消すものではない。|0|1|4-メトキシサリチル酸;4MSK
+カモミラET|花王の成分|くすみ・跡|l|シミを防ぎたい人に|シミのもとを作る合図を止める|メラニンを作らせる合図をおさえるとされる。|いまあるシミをすぐ消すものではない。|0|1|カモミラET
+エナジーシグナルAMP|大塚製薬の成分|くすみ・跡|b|くすみが気になる人に|シミのもとがたまるのを防ぐ|肌の入れ替わりを支え、メラニンがたまるのをおさえるとされる。|変化はゆっくり。|0|1|アデノシン一リン酸
+ルシノール|ポーラの成分|くすみ・跡|l|シミを防ぎたい人に|シミのもとが作られるのをおさえる|メラニンを作る酵素に先回りして結びつく。|いまあるシミをすぐ消すものではない。|0|1|4-n-ブチルレゾルシ;ルシノール
+リノール酸S|サンスターの成分|くすみ・跡|l|シミを防ぎたい人に|シミのもとが作られるのをおさえる|メラニンを作る酵素が分解されるのを助けるとされる。|使える商品は限られる。|0|1|リノール酸S
+プラセンタ|胎盤由来|くすみ・跡|l|くすみと乾燥が気になる人に|シミを防ぎ、うるおいを与える|美白の有効成分や保湿に使われる。|注射のプラセンタとは別物。|0|0|プラセンタ
+ハイドロキノン|強めの漂白系|くすみ・跡|l|医師と相談して使う成分|シミのもとを強くおさえる|メラニンを作るのを強くおさえる。|赤みやかぶれが出やすい。広い範囲や長い期間を自己判断で使わない。|3|2|ハイドロキノン|dp
+チアミドール|ニベアの会社の成分|くすみ・跡|l|海外で話題の成分を知りたい人に|シミのもとが作られるのをおさえる|人のメラニン酵素に合わせて作られた成分。|国内で買える商品は限られる。|1|1|イソブチルアミドチアゾリルレゾルシノール;チアミドール
+システアミン||くすみ・跡|l|海外で話題の成分を知りたい人に|シミのもとが作られるのをおさえる|メラニンを作る流れをおさえるとされる。|硫黄のようなにおいがあり、刺激も出やすい。|2|1|システアミン
+ヘキシルレゾルシノール||くすみ・跡|l|海外で話題の成分を知りたい人に|シミのもとが作られるのをおさえる|メラニンを作る酵素の働きをおさえるとされる。|刺激を感じる人もいる。|1|0|ヘキシルレゾルシノール
+グリコール酸|AHAの一種|角質|b|ごわつきが強い人に|古い角質をしっかりはがれやすくする|分子が小さく、角質の結びつきをゆるめる力が出やすい。|しみやすい。荒れているときは使わない。|3|1|=グリコール酸
+乳酸|AHAの一種|角質|b|乾燥もごわつきも気になる人に|うるおいも与える角質ケア|角質をゆるめながら、水分も引きよせる。|少量ならpHを整える目的のことも多い。|2|1|=乳酸
+マンデル酸|AHAの一種|角質|b|AHAをゆっくり試したい人に|ゆっくり働く角質ケア|分子が大きめで、おだやかに働くとされる。|それでもしみる人はいる。|2|0|=マンデル酸
+リンゴ酸|AHAの一種|角質|b|成分表で見かけて気になった人に|角質ケアや、商品の性質を整える|角質ケアやpHの調整に使われる。|後ろのほうにあれば、角質ケアの力は期待しにくい。|1|0|=リンゴ酸
+LHA|サリチル酸の仲間|角質|p|毛穴のざらつきが気になる人に|毛穴まわりの角質をゆっくりやわらげる|サリチル酸に油の部分をつけたもの。毛穴まわりの角質に働く。|アスピリンで過敏症が出た人は避ける。|2|0|カプリロイルサリチル酸
+アゼロイルジグリシンK|アゼライン酸の仲間|ニキビ・皮脂|p|アゼライン酸がしみた人に|アゼライン酸をなじみやすくしたもの|アゼライン酸を水になじみやすくしたもの。皮脂やくすみに使われる。|アゼライン酸と同じ力とは限らない。|0|0|アゼロイル
+過酸化ベンゾイル|BPO、ベピオの成分|ニキビ・皮脂|p|薬としてニキビ治療に使う成分|ニキビの菌を減らす薬の成分|ニキビに関わる菌を減らし、詰まりも取れやすくする。|日本では主に処方薬。赤みや皮むけ、服の色落ちが起きやすい。|3|2|過酸化ベンゾイル|d
+イオウ|硫黄|ニキビ・皮脂|p|脂っぽいニキビが気になる人に|皮脂を乾かし、角質をやわらかくする|角質をやわらかくし、皮脂を乾かす。市販のニキビ薬にも使われる。|乾燥しやすい。目のまわりは避ける。|2|1|イオウ;硫黄
+酵素|パパイン・プロテアーゼ|角質|b|ざらつきが気になる人に|古い角質を分解する|洗顔に多い。古い角質のたんぱく質を分解する。|毎日使うと、つっぱることがある。|2|0|パパイン;プロテアーゼ;リパーゼ
+炭|炭粉末|角質|p|さっぱり洗いたい人に|汚れと皮脂を吸い取る|表面の穴に、汚れや皮脂を吸いつける。|洗い流すと一緒に落ちる。使いすぎは乾燥のもと。|1|0|=炭;炭粉末
+レチナール|ビタミンA、レチノールの仲間|ハリ|c|レチノールに慣れた人に|レチノールより強めのビタミンA|レチノールより、肌で働く形に近い。|赤みや皮むけが出やすい。妊娠中や妊娠を考えているときは避ける。|3|1|=レチナール|p
+パルミチン酸レチノール|ビタミンA誘導体|ハリ|c|ビタミンAをゆっくり始めたい人に|おだやかなビタミンA|安定していて、おだやかなビタミンA。|力もおだやか。妊娠中や妊娠を考えているときは避ける。|2|0|パルミチン酸レチノール|p
+ニールワン|POLAの成分|ハリ|c|シワが気になる人に|ハリのもとがこわれるのを防ぐ|コラーゲンなどをこわす酵素をおさえるとされる、シワ改善の有効成分。|深いシワが消えるわけではない。|0|1|三フッ化イソプロピル;ニールワン
+アデノシン|韓国コスメに多い|ハリ|c|ハリをおだやかに見たい人に|ハリを保つのを助ける|韓国でシワ改善の機能性成分として使われる。|変化はおだやか。|0|1|=アデノシン
+アルジルリン|アセチルヘキサペプチド-8|ハリ|c|表情のシワが気になる人に|表情のクセでできるシワ向け|表情を作る合図に働きかけるとされるペプチド。|注射のような変化は出ない。|0|0|アセチルヘキサペプチド-8
+マトリキシル|ペプチドの一種|ハリ|c|ハリが気になる人に|ハリのもとが作られるのを助ける|コラーゲン作りの合図をまねたペプチド。|研究は限られ、変化はゆっくり。|0|0|パルミトイルペンタペプチド;パルミトイルトリペプチド;パルミトイルテトラペプチド
+銅ペプチド|GHK-Cu、青い美容液|ハリ|c|ハリが気になる人に|肌の回復を助けるとされる青い成分|銅と結びついたペプチド。肌の修復に関わるとされる。|塗った場合の研究は少なめ。|1|0|銅トリペプチド
+EGF・FGF|成長因子|ハリ|c|話題の成分を知りたい人に|肌の細胞に「育って」と合図する成分|細胞に成長の合図を送るたんぱく質に似せたもの。|粒が大きく、塗って奥まで届くかははっきりしない。|0|0|オリゴペプチド-1;オリゴペプチド-13;ポリペプチド-1
+ポリヌクレオチド|PN、PDRNの仲間|ハリ|f|韓国美容が気になる人に|長めのDNAの、うるおい成分|PDRNより長いDNA。化粧品では主に保湿。|美容医療の注射とは別物。|0|0|ポリヌクレオチド
+エクソソーム|細胞が出すカプセル|ハリ|f|話題の成分を知りたい人に|細胞が出す、とても小さなカプセル|細胞が出す小さなカプセル。中に情報を運ぶ物質が入る。|品質も中身も商品差が大きい。塗る効果の根拠はまだ少ない。|1|0|エクソソーム;細胞外小胞
+ヒト幹細胞培養液|細胞を育てた液|ハリ|f|話題の成分を知りたい人に|細胞を育てたあとの液|細胞を育てた液。細胞そのものは入っていない。|商品差が大きく、根拠は少なめ。|1|0|順化培養液;幹細胞
+スピキュール|針、カイメン由来|ハリ|b|刺激に強く、慣れている人に|チクチクする、とても小さな針|海綿の細い針が角質に刺さり、チクチクする。|赤みやニキビがあるときは使わない。ほかの攻める成分と重ねない。|3|0|カイメン;スピキュール
+プロキシレン|ロレアルの成分|ハリ|c|ハリとうるおいがほしい人に|ハリとうるおいを支える|うるおいとハリに関わる成分づくりを支えるとされる。|変化はおだやか。|0|0|ヒドロキシプロピルテトラヒドロピラントリオール
+ナールスゲン|日本で開発|ハリ|c|ハリが気になる人に|ハリのもとが作られるのを助ける|コラーゲンなどを作る働きを支えるとされる。|研究は限られる。|0|0|カルボキシメチルフェニルアミノカルボキシプロピルホスホン酸
+NMN|ビタミンB3の仲間|ハリ|f|話題の成分を知りたい人に|体のエネルギーに関わる成分|体の中でエネルギーに関わる成分の材料。|塗った場合の根拠は少なめ。|0|0|ニコチンアミドモノヌクレオチド;=NMN
+カフェイン|目元用に多い|ハリ|v|朝のむくみ感が気になる人に|一時的に引きしめて見せる|血管に働き、すっきり見せる目的で使われる。|続くのは短い時間。クマの全部に効くわけではない。|0|0|カフェイン
+酢酸トコフェロール|ビタミンE誘導体|酸化を防ぐ|f|肌荒れと乾燥を防ぎたい人に|長持ちするようにしたビタミンE|ビタミンEを安定させたもの。薬用化粧品にも使われる。|跡を消す成分ではない。|0|1|酢酸トコフェロール;酢酸DL-α-トコフェロール
+フェルラ酸||酸化を防ぐ|f|ビタミンCを使う人に|ビタミンCを助け、酸化を防ぐ|酸化を防ぎ、ビタミンCを安定させるのを助ける。|日焼け止めの代わりにはならない。|0|1|フェルラ酸
+レスベラトロール|ブドウなど|酸化を防ぐ|f|抗酸化ケアをしたい人に|ブドウの成分で、酸化を防ぐ|酸化を防ぐ植物の成分。|塗った場合の研究は少なめ。|0|0|レスベラトロール
+コエンザイムQ10|ユビキノン、ビタミンに似た成分|酸化を防ぐ|f|乾燥とハリが気になる人に|体にもある成分で、酸化を防ぐ|体にもある成分で、酸化を防ぐ。|変化はおだやか。|0|0|ユビキノン
+アスタキサンチン|赤い色素|酸化を防ぐ|f|抗酸化ケアをしたい人に|サケの赤い成分で、酸化を防ぐ|サケやエビの赤い色素。酸化を防ぐ。|商品の赤い色はこの成分のことも。研究は少なめ。|0|0|アスタキサンチン;ヘマトコッカス
+フラーレン|炭素の成分|酸化を防ぐ|f|抗酸化ケアに投資したい人に|酸化のもとをつかまえる|炭素が丸くつながった形で、酸化のもとをつかまえる。|高い商品が多い。研究は少なめ。|0|0|フラーレン
+白金ナノコロイド|プラチナ|酸化を防ぐ|f|抗酸化ケアを知りたい人に|プラチナの小さな粒で、酸化を防ぐ|酸化を防ぐ目的で使われる。|高級感のわりに、根拠は少なめ。|0|0|白金
+エルゴチオネイン|キノコに多い|酸化を防ぐ|f|抗酸化ケアをしたい人に|キノコに多い成分で、酸化を防ぐ|酸化を防ぐアミノ酸の仲間。|塗った場合の研究は少なめ。|0|0|エルゴチオネイン
+α-リポ酸|チオクト酸、ビタミンに似た成分|酸化を防ぐ|f|抗酸化ケアをしたい人に|水にも油にもなじみ、酸化を防ぐ|酸化を防ぐ。|濃いとピリつくことがある。|1|0|チオクト酸;リポ酸
+ピクノジェノール|フランス海岸松|酸化を防ぐ|f|抗酸化ケアを知りたい人に|松の皮の成分で、酸化を防ぐ|松の皮のポリフェノールが酸化を防ぐ。|塗った場合の研究は少なめ。|0|0|カイガンショウ;ピクノジェノール
+ビフィダ|ビフィズス菌の培養液など|発酵|f|ゆらぎやすい肌を整えたい人に|うるおいを整える、菌の発酵液|ビフィズス菌を育てて処理した液。うるおいやバリアを支えるとされる。|生きた菌が働くわけではないことが多い。|0|0|ビフィズス;ビフィダ
+サッカロミセス|酵母|発酵|f|キメを整えたい人に|うるおいを与える、酵母の発酵液|酵母の発酵液。うるおいを与える。|合わずにブツブツが出る人もいる。|1|0|サッカロミセス
+乳酸菌|乳酸桿菌など|発酵|f|うるおいを整えたい人に|うるおいを整える、菌の成分|発酵液や菌の成分。保湿目的で使われる。|商品で中身が大きく違う。|0|0|乳酸桿菌;乳酸菌;乳酸球菌
+酒粕||発酵|f|しっとりしたい人に|日本酒を作るときに出る、うるおい成分|アミノ酸などを含み、保湿目的で使われる。|アルコールに弱い人は、全成分も確認。|1|0|酒粕
+コメ発酵液||発酵|f|なめらかにしたい人に|お米を発酵させた、うるおい成分|うるおいを与え、キメを整える。|合わない人もいる。|0|0|コメ発酵液
+ライスパワー|米由来、ライスフォースなど|発酵|m|乾燥や皮脂を根本から見たい人に|お米から作る。番号で働きが違う|No.11はうるおい、No.6は皮脂と、番号で目的が違う。|番号を確かめないと、目的と合わないことも。|0|1|ライスパワー;米エキスNo
+マデイラカズラ葉|アルビオンのハートリーフ|植物|f|うるおいがほしい人に|うるおいを与える葉のエキス|植物エキス。保湿目的で使われる。|韓国コスメのハートリーフ（ドクダミ）とは別の植物。|0|0|マデイラカズラ
+タケノコ皮|モウソウチクたけのこ皮|植物|f|アルビオンの成分が気になる人に|うるおいを与える、タケノコの皮のエキス|植物エキス。うるおいや抗酸化の目的で使われる。|研究は少なめ。|0|0|たけのこ;タケノコ
+ハトムギ|ヨクイニン、スキコンなど|植物|f|さっぱりうるおいたい人に|うるおいを与え、肌を整える|植物エキス。うるおいを与え、整える。|塗った場合のニキビや跡への根拠は少なめ。|0|0|ハトムギ;ヨクイニン
+甘草|カンゾウ|植物|v|整えながら、くすみも見たい人に|肌荒れとくすみを防ぐ根のエキス|肌荒れを防ぐ成分や、くすみケアの成分を含む。|取り出し方で中身が違う。|0|1|カンゾウ
+緑茶|チャ葉|植物|f|皮脂と酸化が気になる人に|お茶のカテキンで、酸化を防ぐ|カテキンが酸化を防ぐ。|飲むお茶を顔に塗るのとは別。|0|1|チャ葉;緑茶
+緑豆|リョクトウ|植物|p|やさしく洗いたい人に|洗顔に使われる豆の成分|洗顔によく使われる。|豆の粉の粒が気になる人もいる。|0|0|リョクトウ
+ヨモギ|韓国コスメの定番|植物|v|ゆらぎやすい人に|肌を整える野草のエキス|植物エキス。肌を整える目的で使われる。|キク科のアレルギーがある人は注意。|1|0|ヨモギ
+カモミール|カミツレ|植物|v|ゆらぎやすい人に|肌を整える花のエキス|植物エキス。肌を整える目的で使われる。|キク科のアレルギーがある人は注意。|1|0|カミツレ;カモミール
+カレンデュラ|トウキンセンカ|植物|v|ゆらぎやすい人に|肌を整える花のエキス|植物エキス。肌を整える目的で使われる。|キク科のアレルギーがある人は注意。|1|0|トウキンセンカ
+オウゴン|漢方でも使う根|植物|v|整える系の植物が気になる人に|肌を整える、漢方の根のエキス|植物エキス。肌を整え、酸化を防ぐ目的で使われる。|塗った場合の研究は少なめ。|0|0|オウゴン
+アロエ||植物|f|さっぱりうるおいたい人に|うるおいを与える葉のエキス|水分の多いエキスで、うるおいを与える。|生の葉を直接塗ると、かぶれることがある。|0|0|アロエ
+ハマメリス|ウィッチヘーゼル|植物|f|さっぱり引きしめたい人に|肌を引きしめる植物のエキス|タンニンで表面を引きしめる。|乾燥を感じることがある。|1|0|ハマメリス
+チョウジ|クローブ|植物|f|さっぱりした化粧水が好きな人に|肌を整える、クローブのエキス|植物エキス。肌を整える目的で使われる。|香りの成分が合わない人もいる。|1|0|チョウジ
+ワイルドタイム|ハーブ|植物|f|ハーブ系が好きな人に|肌を整えるハーブのエキス|植物エキス。肌を整える目的で使われる。|研究は少なめ。|0|0|ワイルドタイム
+ローズマリー|ハーブ|植物|f|抗酸化ケアをしたい人に|酸化を防ぐハーブのエキス|酸化を防ぐ成分を含む。商品の品質を保つ目的でも入る。|精油は香りや刺激が強め。|1|0|ローズマリー
+ゼニアオイ|マロウ|植物|f|うるおいがほしい人に|うるおいを与える花のエキス|粘りのある成分がうるおいを与える。|研究は少なめ。|0|0|ゼニアオイ
+シャクヤク||植物|f|うるおいがほしい人に|うるおいを与える花のエキス|植物エキス。うるおいを与える。|研究は少なめ。|0|0|シャクヤク
+サトザクラ花|桜|植物|f|黄ぐすみが気になる人に|黄ぐすみを防ぐ目的の、桜のエキス|糖化（こげつきのような変化）を防ぐ目的で使われる。|人での研究は少なめ。|0|0|サトザクラ
+ユズ||植物|f|しっとりしたい人に|うるおいを与える果実のエキス|果実や種のエキスがうるおいを与える。|かんきつの精油は、日に当たると刺激になることがある。|0|0|ユズ
+ザクロ||植物|f|抗酸化ケアをしたい人に|酸化を防ぐ果実のエキス|ポリフェノールが酸化を防ぐ。|研究は少なめ。|0|0|ザクロ
+高麗人参|オタネニンジン|植物|f|ハリとうるおいがほしい人に|うるおいとハリ感を与える根のエキス|うるおいやハリ感の目的で使われる。|塗った場合の研究は少なめ。|0|0|オタネニンジン
+白トリュフ|d'Albaなど|植物|f|ツヤがほしい人に|うるおいを与えるキノコのエキス|キノコのエキス。うるおいを与える。|高級食材だから効く、というわけではない。|0|0|トリュフ;ツベル
+ティーツリー|精油が多い|植物|p|ニキビ用で見かけて気になる人に|菌をおさえるハーブの精油|菌をおさえる働きが知られ、ニキビ用に使われる。|精油はかぶれることがある。原液を塗らない。|2|1|ティーツリー
+米ぬか|コメヌカ|植物|f|しっとりしたい人に|うるおいを与える、お米の皮の成分|油分やビタミンEを含み、うるおいを与える。|研究は少なめ。|0|0|コメヌカ
+フェノキシエタノール|防腐剤|防腐剤・香料など|f|成分表でよく見て気になった人に|商品がくさるのを防ぐ|菌が増えるのを防ぐ。|配合量に上限があり、多くの人は気にしすぎなくていい。|0|2|フェノキシエタノール|k
+パラベン|メチルパラベンなど|防腐剤・香料など|f|「無添加」が気になる人に|商品がくさるのを防ぐ|菌が増えるのを防ぐ。長く使われてきた。|悪者にされがちだが、多くの人は問題なく使える。まれに合わない人もいる。|0|2|パラベン|k
+カルボマー||防腐剤・香料など|f|成分表でよく見て気になった人に|とろみをつける|ジェルの形を作る。|美容の働きを期待する成分ではない。|0|1|カルボマー|k
+キサンタンガム||防腐剤・香料など|f|成分表でよく見て気になった人に|とろみをつける|とろみをつける。|美容の働きを期待する成分ではない。|0|1|キサンタンガム|k
+ポリソルベート|ポリソルベート60など|防腐剤・香料など|f|成分表でよく見て気になった人に|水と油を混ぜる|水と油を混ぜる。|美容の働きを期待する成分ではない。|0|1|ポリソルベート|k
+EDTA|EDTA-2Naなど|防腐剤・香料など|f|成分表でよく見て気になった人に|商品の品質を保つ|水の中の金属をつかまえ、品質を保つ。|美容の働きを期待する成分ではない。|0|1|EDTA;エデト酸|k
+ブルーベリー|ローブッシュブルーベリーなど|植物|f|果実エキスの違いを知りたい人に|酸化を防ぐ果実のエキス|色のもとのポリフェノールに、酸化を防ぐ働きがあるとされる。|食べたときの話と、塗ったときの働きは別。|0|0|ブルーベリー`;
+const GR={cer:'守る',ha:'うるおす',gly:'うるおす',vas:'守る',squ:'守る',pan:'落ち着かせる',cica:'落ち着かせる',gk:'落ち着かせる',aza:'ニキビ・皮脂',nia:'くすみ・跡',sa:'角質',vc:'くすみ・跡',vcd:'くすみ・跡',txa:'くすみ・跡',arb:'くすみ・跡',glu:'くすみ・跡',ret:'ハリ',bak:'ハリ',aha:'角質',pha:'角質',zn:'ニキビ・皮脂',clay:'角質',gal:'発酵',pdrn:'ハリ',dok:'植物',ve:'酸化を防ぐ',eth:'防腐剤・香料など',men:'防腐剤・香料など',fra:'防腐剤・香料など',uv:'守る'};
+/* ===== 商品データ（2026年12月31日に確認）=====
+ n商品名 b会社 t種類 q量 u単位 p税込価格 aw受賞 i主な成分 e/fエタノール・香料(0なし 1あり 2未確認) w注意 s確認したページ */
+const TY=['クレンジング','洗顔','化粧水','美容液','乳液','クリーム','日焼け止め','パッド','マスク'];
+/* 目的 → 見るランキング。[名前, 強み, 気をつけること, リンク] */
+const WH=[
+{k:'std',t:'定番を知りたい',rk:['cosme','lips'],w:[['@cosme','日本の口コミが多い。肌質や年代でしぼれる。','人気の順で、効きめの順ではない。','https://www.cosme.net/'],['LIPS','若い人の口コミと写真が多い。色を見たいときに便利。','日本のアプリなので、韓国での人気とは違う。','https://lipscosme.com/']]},
+{k:'kr',t:'韓国での人気',rk:['oy','fahe'],w:[['オリーブヤング','実際に買われた記録から選ぶ年間アワードがある。','Global版は海外のお客さん向け。韓国の店の順位とは別もの。','https://global.oliveyoung.com/'],['ファヘ（Hwahae）','口コミと全成分を一緒に見られる。','企業向けの広告枠もある。ランキングの画面にも、広告の商品が出ることがある。','https://www.hwahae.co.kr/']]},
+{k:'qoo',t:'日本で買う韓国コスメ',rk:['qoo'],w:[['Qoo10','日本の人が今買っている韓国コスメがわかる。','メガ割などのセールやセット売りで順位が動きやすい。','https://www.qoo10.jp/']]},
+{k:'test',t:'テストで比べたい',rk:['ldk'],w:[['LDK the Beauty','編集部と専門家が、実際に使ってテストする。','Web版は、リンクから買われると収益が入る。評価には影響しないと書かれている。','https://360life.shinyusha.co.jp/']]},
+{k:'pro',t:'プロの意見・デパコス',rk:['bit'],w:[['美的・MAQUIA・VOCE','美容の専門家が選ぶ。使い心地や新作に強い。','値段の高い商品が多め。上半期と下半期で対象が違う。','https://maquia.hpplus.jp/catalog/bestcosme/']]},
+{k:'shop',t:'店や通販の売れ筋',rk:[],w:[['ロフト・PLAZA','店で流行り始めた新作を見つけやすい。','店が仕入れた商品の中での人気。','https://www.loft.co.jp/'],['楽天市場・Amazon','くり返し買われる定番や大容量が見つかる。','セールで順位が変わる。売っている店が公式かも確認。','https://ranking.rakuten.co.jp/']]}
+];
+const srcs=p=>[...new Set(p.aw.map(a=>(a.match(/^(@cosme|オリーブヤング|LIPS|Qoo10|ファヘ|LDK|VOCE|美的|MAQUIA)/)||['','その他'])[1]))];
+const POP='セラミド、ナイアシンアミド、ビタミンC、レチノール、ヒアルロン酸、CICA、PDRN、アゼライン酸、トラネキサム酸、グルタチオン、サリチル酸、日焼け止めの成分、グリチルリチン酸2K、ドクダミ、ガラクトミセス、ビタミンC誘導体、コラーゲン、パンテノール、スピキュール、エクソソーム、アルブチン、AHA、グリセリン、ワセリン、スクワラン、バクチオール、ハトムギ、ビタミンE、アミノ酸、セラミド機能成分、カタツムリ粘液、ヘパリン類似物質、クレイ、酵素、プラセンタ、ティーツリー、アラントイン、過酸化ベンゾイル、イオウ、ハイドロキノン、コウジ酸、EGF・FGF、ビフィダ、緑茶、ヨモギ、アロエ、プロポリス、グリシルグリシン、4MSK、ニールワン、ライスパワー、尿素、PHA、銅ペプチド、エタノール、香料・精油、パラベン、メントール'.split('、');
+const GS=['うるおす','守る','落ち着かせる','ニキビ・皮脂','角質','くすみ・跡','ハリ','酸化を防ぐ','発酵','植物','防腐剤・香料など'];
+const BASE=D.length,ZC={f:'film',m:'mortar',b:'brick',p:'pore',l:'melanin',v:'vessel',c:'collagen'};
+const rx=t=>new RegExp(t.split(';').map(k=>{const e=k[0]==='=',v=(e?k.slice(1):k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return e?'^'+v+'$':v}).join('|'),'i');
+D.forEach(d=>d.g=GR[d.id]);
+MORE.split('\n').forEach((l,i)=>{const[n,al,g,z,one,m,how,no,ir,ev,re,f='']=l.split('|');
+ D.push({id:'x'+i,n,al,g,z:ZC[z],one,m,how,no,ir:+ir,ev:['少なめ','中くらい','強め'][ev],re:rx(re),lab:re.replace(/=/g,'').split(';').join('、'),preg:f.includes('p')?1:0,
+ st:f.includes('d')?'自己判断で始めず、皮膚科で相談。':f.includes('k')?'とくに意識しなくていい。合わなかった人だけ確認を。':['朝晩使いやすい。新しく始めるのは1つずつ。','あご下で試してから、週2〜3回。','夜に週1〜2回から。ヒリついたら休む。','夜だけ、週1回から。朝は日焼け止め。'][ir]})});
+const FIND=[...D.slice(BASE),...D.slice(0,BASE)],find1=x=>FIND.find(d=>d.re.test(x)),/* 医薬部外品などの正式名を、辞典の名前につなぐ */NM=[[/^(D-)?パントテニルアルコール$/,'パンテノール'],[/^ビタミンA油$/,'パルミチン酸レチノール'],[/^アスコルビン酸\(/,'アスコルビン酸'],[/^ビタミンCテトライソパルミテート$/,'テトラヘキシルデカン酸アスコルビル'],[/^ビタミンCリン酸Mg/,'リン酸アスコルビルMg'],[/^(天然)?ビタミンE$/,'トコフェロール'],[/^メチルポリシロキサン$/,'ジメチコン'],[/^カルボキシビニルポリマー$/,'カルボマー'],[/^(オクトクリレン|t-ブチルメトキシジベンゾイルメタン|ビスエチルヘキシルオキシフェノールメトキシフェニルトリアジン|エチルヘキシルトリアゾン|ジエチルアミノヒドロキシベンゾイル安息香酸ヘキシル|サリチル酸エチルヘキシル|ポリシリコーン-15|フェニルベンズイミダゾールスルホン酸|メチレンビスベンゾトリアゾリルテトラメチルブチルフェノール|パラメトキシケイ皮酸オクチル|トリスエチルヘキシルオキシカルボニルアニリノトリアジン)$/,'メトキシケイヒ酸エチルヘキシル']],info=x=>{const y=x.normalize('NFKC').replace(/[‐‑–−]/g,'-');if(/ポリブチレングリコール|共重合体\/|^POE・/.test(y))return;const n=NM.find(a=>a[0].test(y));return find1(n?n[1]:x)};
+const pop=d=>{const i=POP.indexOf(d.n);return i<0?999:i},BYP=[...D].sort((a,b)=>pop(a)-pop(b)||GS.indexOf(a.g)-GS.indexOf(b.g));
+/* ランキング・商品のデータは ranking.json にある。毎週の更新で書きかえるのはそのファイルだけ */
+let PR=[],RK=[],TR=[],NOW=[],LOG=[],SHOP=[],CHK='',ERR=false;
+const clean=v=>typeof v==='string'?v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]):Array.isArray(v)?v.map(clean):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k==='s'&&!/^https:\/\//.test(x)?'#':clean(x)])):v;
+const load=async()=>{try{const r=await fetch('ranking.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=clean(await r.json());PR=j.products.filter(p=>p.id&&p.n&&TY.includes(p.t)).map(p=>({...p,aw:p.aw||[],i:p.i||'',L:(p.i||'').split('、').map(x=>[x,info(x)]).filter(a=>a[1])})).sort((a,b)=>(a.r||99)-(b.r||99)||b.aw.length-a.aw.length||(b.v||0)-(a.v||0));RK=j.awards;TR=j.trends;NOW=j.now.filter(x=>x.r.length);LOG=j.log;SHOP=j.shops||[];SHOP.forEach(k=>k.r.forEach(([no,x])=>{const p=PR.find(p=>p.b+' '+p.n===x);if(p)(p.sh=p.sh||[]).push([k.k,k.t,no])}));CHK=j.checked}catch(e){ERR=true}if(['ninki','docchi','jiten','nayami','sagasu','item','yomu'].includes(st.v)&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))draw();else if($('#yr')&&PR.length)$('#yr').innerHTML=ypick()};
+const jd=d=>{const[y,m,x]=d.split('-');return `${y}年${+m}月${+x}日`},old=()=>Date.now()-new Date(CHK+'T00:00')>21*864e5;
+/* 商品の絵：種類ごとの一般的な容器。実物の写真やデザインではない。
+   自分で撮った写真を使うときは、ranking.json の商品に "img":"photos/xxx.jpg" を足す */
+const PIC={
+'クレンジング':'<path class="c" d="M27 12h15v5H32v9h-5z"/><rect class="c" x="22" y="25" width="16" height="6" rx="1.5"/><rect class="b" x="17" y="31" width="26" height="38" rx="5"/>',
+'洗顔':'<path class="b" d="M18 10h24l-3.5 48h-17z"/><rect class="c" x="21" y="58" width="18" height="11" rx="2"/>',
+'化粧水':'<rect class="c" x="23" y="9" width="14" height="13" rx="2"/><rect class="b" x="19" y="22" width="22" height="47" rx="4"/>',
+'美容液':'<rect class="c" x="26" y="8" width="8" height="12" rx="4"/><rect class="c" x="23" y="19" width="14" height="11" rx="1.5"/><rect class="b" x="18" y="30" width="24" height="39" rx="6"/>',
+'乳液':'<rect class="c" x="20" y="10" width="20" height="16" rx="3"/><rect class="b" x="18" y="26" width="24" height="43" rx="8"/>',
+'クリーム':'<rect class="c" x="10" y="30" width="40" height="12" rx="3"/><path class="b" d="M11 42h38v16q0 8-8 8H19q-8 0-8-8z"/>',
+'パッド':'<rect class="c" x="12" y="20" width="36" height="11" rx="3"/><rect class="b" x="13" y="31" width="34" height="37" rx="6"/>',
+'マスク':'<path class="b" d="M14 14h32v52H14z"/><path class="c" d="M14 10h32v8H14z"/>',
+'日焼け止め':'<path class="b" d="M19 9h22l-1 46H20z"/><rect class="c" x="21" y="55" width="18" height="14" rx="3"/>'};
+const PL={'クリーム':[25,51],'洗顔':[25,30],'日焼け止め':[25,30]};
+const pic=(t,p)=>p&&/^photos\/[\w.-]+$/.test(p.img||'')?`<img class="pic" src="${p.img}" alt="${p.b} ${p.n}">`:PIC[t]?`<svg class="pic" viewBox="0 0 60 78" aria-hidden="true"><ellipse cx="30" cy="70" rx="${t==='クリーム'?20:14}" ry="2" fill="#171717" opacity=".1"/>${PIC[t].replace(/class="c"/g,'fill="url(#gc)"').replace(/class="b"/g,'fill="url(#gb)" stroke="#d9d9e2" stroke-width=".6"')}<rect x="${(PL[t]||[25,44])[0]}" y="${(PL[t]||[25,44])[1]}" width="10" height="3" rx="1.5" fill="#ffd928"/></svg>`:'';
+const txt=v=>v.replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+const ph=n=>`<a class="ph" href="https://www.google.com/search?udm=2&amp;q=${encodeURIComponent(txt(n))}" aria-label="${n}の写真を見る">写真を見る</a>`;
+const pli=(p,x)=>`<article class="pl"><button data-pr="${p.id}">${pic(p.t,p)}<span><span class="sub">${p.b}</span><b>${p.n}</b>${x}</span></button>${ph(p.b+' '+p.n)}</article>`;
+/* 順位の商品が、価格と成分を確認済みの一覧にもあれば詳細へ */
+const mine=n=>{const p=PR.find(p=>p.b+' '+p.n===n);return p?`<button class="go2 main" data-pr="${p.id}">${p.i?'価格と成分を見る':'価格を見る'}</button>`:''};
+/* 順位カード：写真を使わず、順位と図形で見せる */
+const CR='<svg class="crs" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5L3 8l5 4 4-7 4 7 5-4-1 10.5z"/></svg>';
+const BR=/^(シュウ ウエムラ|ラ ロッシュ ポゼ|N organic|ROUND LAB|SOFINA iP|クレ・ド・ポー ボーテ|BIOHEAL BOH|TOUT VERT|DERMA LASER|Beauty of Joseon|CNP Laboratory|BANILA CO|ONE THING|アンレーベル ラボ|[^ ]+) (.+)$/;
+const rankCard=(x,i,t,no=i+1)=>{const m=x.match(BR)||['','',x];return `<li><div class="no">${CR}RANKING<b>${no}</b></div><div><p class="meta"><span class="bdg">${t}</span></p><h3>${m[2]}</h3>${m[1]?`<p class="br">${m[1]}</p>`:''}<span class="rkb">${CR}人気ランキング ${no}位</span><div class="acts">${mine(x)||`<a class="ph main" href="https://www.google.com/search?q=${encodeURIComponent(txt(x))}" aria-label="${x}の商品情報を見る">商品情報を見る</a>`}${ph(x)}</div></div><i class="ar" aria-hidden="true"></i></li>`};
+const rkTable=(k,i)=>`<details ${i?'':'open'}><summary>${k.t}</summary><p class="sub">${k.d}。<a href="${k.s}">確認したページ</a></p><table class="rk"><thead><tr><th></th>${k.one?'<th>選ばれた商品</th>':'<th>1位</th><th>2位</th><th>3位</th>'}</tr></thead><tbody>${k.r.map(x=>`<tr>${x.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+/* 検索用：英字ブランドの読み */
+const BA={'VT':'ブイティー','iBodle':'アイボドゥル','SKINFOOD':'スキンフード','Abib':'アビブ','celimax':'セリマックス','innisfree':'イニスフリー','BANILA CO':'バニラコ','LANEIGE':'ラネージュ','Dr.G':'ドクタージー ドクターG','Dr.Althea':'ドクターエルシア','TOCOBO':'トコボ','Beauty of Joseon':'ビューティーオブジョソン 朝鮮美女','IOPE':'アイオペ','SKIN1004':'スキンセンイチゼロゼロヨン センテラ','ByUR':'バイユア','VARON':'ヴァロン','Aurelie':'オレリー','KINUI':'キヌイ','Anua':'アヌア',"d'Alba":'ダルバ','Torriden':'トリデン','ma:nyo':'マニョ 魔女工場','AESTURA':'エストラ','ROUND LAB':'ラウンドラボ','beplain':'ビープレーン','numbuzin':'ナンバーズイン','medicube':'メディキューブ','COSRX':'コスアールエックス','ISNTREE':'イズエンツリー','MEDIHEAL':'メディヒール','Wellage':'ウェラージュ','BIOHEAL BOH':'バイオヒールボ','Biodance':'バイオダンス','Cen24':'センテリアン24','SK-II':'エスケーツー SK2','SHISEIDO':'シセイドウ 資生堂','KANEBO':'カネボウ','HAKU':'ハク','SOFINA iP':'ソフィーナ','SOFINA BASIC＋':'ソフィーナ ベーシック','suisai':'スイサイ','N organic':'エヌオーガニック Nオーガニック','ONE BY KOSE':'ワンバイコーセー','DUO':'デュオ','The Ordinary':'オーディナリー','dプログラム':'ディープログラム','FAS':'ファス','Yunth':'ユンス','DEW':'デュウ','S.NATURE':'エスネイチャー','THREE':'スリー','POLA':'ポーラ','ONE THING':'ワンシング','ISOI':'アイソイ'};
+const KN={'雪肌精':'せっきせい','雪肌粋':'せっきすい','無印良品':'むじるしりょうひん','肌美精':'はだびせい','紫外線予報':'しがいせんよほう','乾燥さん':'かんそうさん','肌をうるおす保湿スキンケア':'はだをうるおす','by365':'バイサンロクゴ','Mマークシリーズ':'エムマーク 松山油脂','SKIN&amp;LAB':'スキンアンドラボ','shaishaishai':'シャイシャイシャイ','Klairs（クレアス）':'クレアス','CNP Laboratory':'シーエヌピー','ドクターケイ':'ドクターケイ Dr.K'};
+const yo=b=>BA[b]||KN[b]||b,KG=['あいうえおゔ','かきくけこがぎぐげご','さしすせそざじずぜぞ','たちつてとだぢづでど','なにぬねの','はひふへほばびぶべぼぱぴぷぺぽ','まみむめも','やゆよ','らりるれろ','わをん'];
+const brs=()=>[...new Set(PR.map(p=>p.b))].map(b=>[b,nk(yo(b).split(' ')[0])]).sort((a,b)=>a[1].localeCompare(b[1],'ja'));
+const bOpt=k=>{const l=brs(),g=l.map(x=>KG.findIndex(r=>r.includes(x[1][0])));return[...KG,''].map((r,i)=>{const a=l.filter((_,j)=>g[j]===(r?i:-1));return a.length?`<optgroup label="${r?r[0]+'行':'そのほか'}">${a.map(([b])=>`<option value="${b}" ${b===k?'selected':''}>${b}${/^[!-~]/.test(txt(b))&&yo(b)!==b?`（${yo(b).split(' ')[0]}）`:''}</option>`).join('')}</optgroup>`:''}).join('')};
+/* さがす：言葉を空白で区切ると、全部をふくむ商品だけ出る */
+const sq=v=>nk(txt(v)).replace(/[\s・＋+&'’.\-（）()]/g,''),hit=(p,q)=>{const h=sq(p.b+yo(p.b)+p.n+p.t+(p.k||'')+(q.length>1?p.i:''));return q.every(w=>h.includes(w))},words=v=>nk(v).split(/\s+/).map(sq).filter(Boolean);
+const line=p=>`${p.p?yen(p.p)+(p.q?`（${p.q}${p.u}）`:''):'価格は店で確認'}${p.aw[0]||pop1(p)?`<br><span class="aw">${p.aw[0]||pop1(p)}</span>`:''}`;
+const found=()=>{const q=words(st.sq||'');if(!q.length){if(!st.sb)return `<h2>人気の商品</h2><p class="sub">@cosmeの口コミで、いま1位のもの。</p><div class="list g2 pp">${PR.filter(p=>p.r===1).map(p=>pli(p,line(p))).join('')}</div>`;
+  const l=PR.filter(p=>p.b===st.sb);return `<h2>${st.sb}の商品</h2><p class="sub">${l.length}点。押すと、成分と価格がわかる。</p><div class="list g2 pp">${l.map(p=>pli(p,line(p))).join('')}</div>`}
+ const l=PR.filter(p=>hit(p,q)),n=st.pn||20,k=q.join(''),g=BYP.filter(d=>sq(d.n+d.al+d.lab).includes(k)).sort((a,b)=>(sq(b.n)===k)-(sq(a.n)===k)||sq(b.n).startsWith(k)-sq(a.n).startsWith(k)),use=g.length?PR.filter(p=>!l.includes(p)&&p.L.some(a=>a[1]===g[0])):[];
+ return (l.length?`<h2>商品 ${l.length}点</h2><p class="sub">押すと、成分と価格がわかる。</p><div class="list g2 pp">${l.slice(0,n).map(p=>pli(p,line(p))).join('')}</div>${l.length>n?`<p style="margin-top:16px"><button id="pm">もっと見る（あと${l.length-n}点）</button></p>`:''}`:'')
+ +(g.length?`<h2 class="${l.length?'sec':''}">成分 ${g.length}種類</h2><div class="list g2">${g.slice(0,6).map(d=>card(d,'all')).join('')}</div>`:'')
+ +(use.length?`<h2 class="sec">${g[0].n}が入った商品</h2><p class="sub">成分を確認できた商品の中から、人気順。</p><div class="list g2 pp">${use.slice(0,10).map(p=>pli(p,line(p))).join('')}</div>`:'')
+ ||'<h2>見つからなかった</h2><p class="note">言葉を短くするか、ブランド名だけでさがしてみて。まだ入っていない商品もある。全成分がわかる商品なら、「成分チェック」に貼ると成分の説明が出るよ。</p>'};
+const SK={rak:/^楽天/,q10:/^Qoo10/,oyg:/^オリーブヤング/},at=(p,k)=>(p.sh||[]).some(x=>x[0]===k)||p.aw.some(a=>SK[k].test(a))||k==='q10'&&p.px?.q&&!p.px.a&&!p.px.r;
+const PF=[['a','2,000円未満'],['b','2,000〜4,999円'],['c','5,000円以上'],['k','韓国コスメ'],['v','SNSで話題'],['rak','楽天で人気'],['q10','Qoo10で人気'],['oyg','オリーブヤングで人気'],['s','ドラッグストア・コンビニで人気'],['h','皮膚科・クリニック専売'],['i','成分を確認済み']];
+const pop1=p=>p.r?`@cosme 口コミ人気${p.r}位（${(p.m||'2026-12').replace('-','年')}月）`:({H:'皮膚科・クリニック専売',D:'ドラッグストアで人気',V:'バラエティショップで人気',C:'コンビニで人気'})[p.pl]||(p.sh?`${p.sh[0][1]} ${p.sh[0][2]}位`:p.v?'SNSで話題':'');
+const plist=()=>{const f=st.pf,q=words(st.pq||''),pr=['a','b','c'].filter(k=>f.includes(k)),ok=p=>(!st.t||p.t===st.t)&&hit(p,q)&&(!pr.length||p.p&&pr.includes(p.p<2000?'a':p.p<5000?'b':'c'))&&(!f.includes('k')||p.kr)&&(!f.includes('v')||p.v)&&(!f.includes('s')||/[DC]/.test(p.pl||''))&&(!f.includes('i')||p.i)&&(!f.includes('h')||p.pl==='H')&&['rak','q10','oyg'].every(k=>!f.includes(k)||at(p,k));
+ const w=p=>Math.min(p.r||99,...(p.sh||[]).map(x=>x[2]),p.aw.length?8:p.v>1?9:p.pl?12:22)-Math.min(p.aw.length,3)*1.5,l=PR.filter(ok).sort((a,b)=>(f.includes('v')?b.v-a.v:0)||w(a)-w(b)),n=st.pn||20;
+ return `<p class="sub">${l.length}点${l.length?'。人気の目安順。押すと、成分と価格がわかる。':''}</p>`+(l.length?`<div class="list g2 pp">${l.slice(0,n).map(p=>pli(p,`${p.p?yen(p.p)+(p.q?`（${p.q}${p.u}）`:''):'価格は店で確認'}${p.aw[0]||pop1(p)?`<br><span class="aw">${p.aw[0]||pop1(p)}</span>`:''}`)).join('')}</div>${l.length>n?`<p style="margin-top:16px"><button id="pm">もっと見る（あと${l.length-n}点）</button></p>`:''}<p class="sub" style="margin-top:14px">価格は、確認したときの代表的なサイズの税込価格。店や時期で変わる。</p>`:'<p class="note">合う商品がなかった。条件を1つ外してみて。</p>')};
+const shp=p=>p.px?[['a','Amazon'],['r','楽天'],['q','Qoo10']].filter(x=>p.px[x[0]]).map(x=>`${x[1]} <b>${yen(p.px[x[0]])}</b>`).join('<br>'):'まだ調べていない';
+const wait=()=>`<p class="note">${ERR?'ランキングのデータを読み込めなかった。少し待って、開き直してみてね。':'ランキングを読み込んでいるよ。'}</p>`;
+/* くらべる：種類ごとに、今の人気順で成分を確認できた上位2つ。商品は手で選ばない */
+const pairs=()=>TY.map(t=>{const l=PR.filter(p=>p.t===t&&p.r&&p.r<=10&&p.i&&p.e!==2&&p.f!==2).sort((a,b)=>a.r-b.r),y=l.find(p=>p.b!==l[0].b);return y&&[l[0].id,y.id]}).filter(Boolean);
+const has=d=>PR.filter(p=>p.L.some(a=>a[1]===d));
+const nm=n=>D.find(d=>d.n===n)?.id;
+const G=Object.fromEntries(D.map(d=>[d.id,d]));
+const Z={film:'肌の表面',mortar:'角質の細胞のすき間',brick:'角質の細胞',pore:'毛穴の中',melanin:'シミのもと（メラニン）を作る所',vessel:'赤みに関わる所',collagen:'ハリを支える所'};
+const N=[
+{id:'acne',t:'ニキビがくり返す',i:['aza','sa','nia'],x:['CICA', 'グリチルリチン酸2K', 'アゼロイルジグリシンK', 'イオウ', '過酸化ベンゾイル'],p:'痛みやしこりのあるニキビ、跡が残りそうなニキビは、早めに皮膚科へ。'},
+{id:'mark',t:'ニキビ跡が消えない',s:[{t:'赤い',i:['uv','cica','aza'],x:['グリチルリチン酸2K','マデカッソシド','ナイアシンアミド'],p:'赤い跡は時間とともに薄くなることが多い。こすらず、紫外線を防ごう。'},{t:'茶色い',i:['uv','vcd','txa'],x:['ナイアシンアミド','アルブチン','アゼライン酸','コウジ酸','ビタミンC'],p:'紫外線で濃くなりやすい。日焼け止めが土台。'},{t:'凹んでいる',i:[],p:'凹んだ跡を化粧品で元に戻すのは難しい。皮膚科や美容皮膚科で相談する悩み。日焼け止めと保湿は続けよう。'}]},
+{id:'simi',t:'しみ・そばかす',q:'どんなしみ？',s:[{t:'丸くてはっきり',i:['uv','vcd','txa'],x:['アルブチン','コウジ酸','4MSK','カモミラET','ナイアシンアミド','ビタミンC'],p:'紫外線がおもな原因の、いちばん多いしみ。美白の化粧品は、これからできるのを防ぐもの。できたしみを消したいときは皮膚科で相談しよう。形がいびつ、色がまだら、急に大きくなったものは、早めに皮膚科へ。'},{t:'左右の頬にもやっと',i:['uv','txa','vcd'],x:['アルブチン','ナイアシンアミド','グルタチオン'],p:'肝斑（かんぱん）というしみかもしれない。こすると濃くなりやすいので、さわりすぎないで。見分けるのは難しく、治し方もほかのしみと違うので、皮膚科で相談しよう。'},{t:'小さい点々',i:['uv','vcd','arb'],x:['トラネキサム酸','ナイアシンアミド','カモミラET'],p:'そばかすは生まれつきの体質が大きい。紫外線で濃くなるので、日焼け止めが中心。薄くしたいときは皮膚科で相談できる。'}]},
+{id:'red',t:'赤みが引かない',i:['cica','gk','aza'],x:['マデカッソシド', 'パンテノール', 'アラントイン', 'ドクダミ', 'ガラクトミセス'],p:'顔が熱くなる赤みが続くときや、目がゴロゴロするときは、酒さなどの可能性もあるので皮膚科へ。'},
+{id:'are',t:'いま肌荒れ中',i:['cer','gk','vas'],x:['パンテノール','アラントイン','CICA','ヘパリン類似物質','アズレン'],p:'新しいものは足さず、洗う、保湿、日焼け止めだけに減らそう。レチノール、ピーリング、濃いビタミンCはお休み。じゅくじゅくする、強くかゆい、1〜2週間たっても良くならないときは皮膚科へ。'},
+{id:'pore',t:'毛穴が目立つ',i:['sa','nia','ret'],x:['グリシルグリシン', 'クレイ', 'ビタミンC誘導体', 'LHA', '酵素'],p:'毛穴は完全にはなくならない。目立ちにくくするのが目標。'},
+{id:'kuro',t:'鼻の黒ずみ',i:['sa','clay','nia'],x:['酵素','LHA','炭','レチノール'],p:'押し出す、はがすパックをくり返す、は毛穴を傷めやすい。週に1〜2回のケアから、少しずつ。取っても、またたまるもの。'},
+{id:'oil',t:'Tゾーンだけテカる',i:['nia','zn','clay'],x:['サリチル酸', 'ピリドキシンHCl', 'ライスパワー', '緑茶'],p:'落としすぎると乾燥する。洗顔は1日2回までが目安。'},
+{id:'dry',t:'洗顔後につっぱる',i:['cer','gly','vas'],x:['ヒアルロン酸', 'スクワラン', 'セラミド機能成分', 'アミノ酸', 'ベータグルカン'],p:'成分を足す前に、洗う回数とお湯の温度も見直そう。'},
+{id:'kona',t:'粉をふく・皮がむける',i:['vas','cer','gly'],x:['ヘパリン類似物質','スクワラン','シアバター','セラミド機能成分','アミノ酸'],p:'むけた皮は、はがさないで。ピーリングやスクラブもお休み。赤みやかゆみがあるときは、湿疹などのこともあるので皮膚科へ。'},
+{id:'kus',t:'くすんで見える',i:['uv','vcd','nia'],x:['トラネキサム酸','グルタチオン','4MSK','カモミラET','PHA'],p:'乾燥でくすんで見えることも多い。まず保湿と日焼け止めを整えよう。'},
+{id:'kuma',t:'目のクマ',q:'どんなクマ？',s:[{t:'茶色い',i:['uv','vcd','nia'],x:['トラネキサム酸','アルブチン','セラミド'],p:'皮膚を引っぱっても色が変わらないなら、茶クマかも。色素がたまったもので、こすると濃くなりやすい。目のまわりに使える商品を選ぼう。'},{t:'青い',i:[nm('カフェイン'),'gly','ha'].filter(Boolean),x:['セラミド','ビタミンE'],p:'引っぱると薄くなるなら、青クマかも。皮膚の下の血管が透けて見えている。化粧品でできることは少なめ。睡眠と、目を休めることから。'},{t:'黒い影',i:[],p:'上を向くと薄くなるなら、黒クマかも。たるみやくぼみの影なので、化粧品で消すのは難しい。気になるときは、形成外科や美容皮膚科で相談する悩み。'}]},
+{id:'koj',t:'小じわ',i:['gly','cer','uv'],x:['ヒアルロン酸','ナイアシンアミド','レチノール','ニールワン','コラーゲン'],p:'乾燥でできる細かいしわは、保湿で目立ちにくくなる。深いしわには「シワ改善」と書かれた薬用の商品を選ぼう。どちらも日焼け止めが土台。'},
+{id:'har',t:'ハリがほしい',i:['uv','ret','nia'],x:['ニールワン','アデノシン','マトリキシル','バクチオール','銅ペプチド'],p:'ハリを守る基本は日焼け止め。攻める成分はそのあとで。'},
+{id:'gow',t:'ごわつく・ざらつく',i:['gly','pha','sa'],x:['乳酸','酵素','尿素','セラミド'],p:'荒れてごわつくこともある。赤みやヒリつきがあれば、はがすケアは休もう。'},
+{id:'sun',t:'日焼けしたあと',i:[nm('アロエ'),'gly','cer'].filter(Boolean),x:['グリチルリチン酸2K','パンテノール','アラントイン'],p:'まず冷たいタオルなどで冷やして、それから保湿。ヒリヒリする間は、ピーリングやレチノール、濃いビタミンCはお休み。水ぶくれはつぶさないで。水ぶくれが広い、熱がある、気分が悪いときは病院へ。'},
+{id:'hig',t:'ひげそりで荒れる',i:['gk','cer','pan'],x:['アラントイン','CICA','アロエ','ワセリン'],p:'ぬるま湯でひげをやわらかくして、シェービング剤をつけ、毛の流れにそってそろう。刃は早めに交換。そったあとは、アルコールやメントールの入っていないもので保湿を。'},
+{id:'yur',t:'生理前や季節でゆらぐ',i:['cer','pan','gk'],x:['CICA','アミノ酸','スクワラン','ベータグルカン'],p:'ゆらぐ時期は、新しい商品を始めないのがコツ。いつもの保湿だけにして、落ち着いてから試そう。毎年同じ季節にかゆくなるなら、花粉などのこともあるので皮膚科へ。'}
+];
+/* 肌タイプ。f＝見分ける目安 */
+const HD=[
+{id:'t1',t:'乾燥肌',f:'顔全体がカサカサして、つっぱる',i:['cer','gly','vas'],x:['ヒアルロン酸','スクワラン','シアバター','アミノ酸','セラミド機能成分'],p:'化粧水だけで終わらせず、乳液やクリームまで塗ろう。熱いお湯と洗いすぎは、乾燥を進めやすい。'},
+{id:'t2',t:'脂性肌',f:'顔全体がテカって、べたつく',i:['nia','zn','sa'],x:['クレイ','ライスパワー','ピリドキシンHCl','緑茶','ヒアルロン酸'],p:'べたついても保湿はやめないで。ジェルや軽い乳液が使いやすい。洗顔は1日2回までが目安。'},
+{id:'t3',t:'混合肌',f:'おでこと鼻はテカるのに、頬はカサつく',i:['ha','nia','cer'],x:['PCA亜鉛','スクワラン','アミノ酸','クレイ'],p:'顔全体に同じ量を塗らなくていい。頬はクリームまで、おでこと鼻は軽めに。塗り分けるだけでも変わる。'},
+{id:'t4',t:'インナードライ',f:'テカっているのに、洗うとつっぱる',i:['cer','ha','nia'],x:['アミノ酸','ベータグルカン','パンテノール','スクワラン','PCA亜鉛'],p:'美容で使われる言葉で、皮膚科の正式な分類ではない。混合肌と同じ意味で使うブランドもある。皮脂を落としすぎず、軽めの保湿を続けよう。'},
+{id:'t5',t:'敏感肌',f:'化粧品がしみたり、赤くなったりしやすい',i:['cer','pan','vas'],x:['グリチルリチン酸2K','アラントイン','CICA','スクワラン'],p:'香料やエタノールが入っていないものから。新しい商品は1つずつ、腕の内側などで試してから顔へ。赤みやかゆみが続くなら皮膚科へ。'},
+{id:'t6',t:'普通肌',f:'べたつきもカサつきも、あまり気にならない',i:['gly','uv','cer'],x:['ヒアルロン酸','ナイアシンアミド','ビタミンC誘導体','ビタミンE'],p:'いまのお手入れが合っている証拠。無理に足さなくていい。日焼け止めは続けよう。'}
+];
+const P=[['cer','ha'],['vc','vcd'],['aza','sa'],['ret','bak'],['nia','txa']];
+const COMMON=/^(水|精製水|グリセリン|濃グリセリン|BG|DPG|1,3-ブチレングリコール|1,2-ヘキサンジオール|フェノキシエタノール|カルボマー|キサンタンガム|EDTA-2Na|クエン酸|クエン酸Na|水酸化Na|水酸化K|エチルヘキシルグリセリン)$/i;
+const SAMPLE={bad:[{n:'例：しっとりクリームA',t:'水、グリセリン、BG、シア脂、エタノール、セラミドNP、パルミチン酸イソプロピル、香料、フェノキシエタノール'},{n:'例：さっぱり乳液B',t:'水、エタノール、BG、ジメチコン、パルミチン酸イソプロピル、ナイアシンアミド、香料'}],good:[{n:'例：無香料ジェルC',t:'水、BG、グリセリン、ジメチコン、セラミドNP、パンテノール、フェノキシエタノール'}]};
+const app=document.getElementById('app'),$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='seibun-navi-1';
+let st={v:'nayami',z:'n',c:'dry',h:'t1',xh:'',xc:'',tc:0,th:0,gm:false,yo:0,s:0,sens:false,preg:false,ing:'cer',a:'cer',b:'ha',q:'',bad:SAMPLE.bad,good:SAMPLE.good,res:true,k:'p',y:'p',t:'',w:'std',src:'',pq:'',sq:'',sb:'',it:'',bk:null,pf:[],pn:0,m:'now',n:'',pa:'',pb:'',more:false,g:'',y2:1,yq:'',yb:'',yp:'',lb:'水、グリセリン、BG、エタノール、ナイアシンアミド、ツボクサエキス、セラミドNP、カルボマー、フェノキシエタノール、香料'};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.claude?.hot?.snapshot?.(()=>st)};
+
+/* 肌の断面図。ほかの部分はうすい灰色にして、働く場所だけ濃い青にする */
+const ZL={film:['肌の表面','表面',110,55],mortar:['細胞のすき間','角質層',113,95],brick:['角質の細胞','角質層',113,85],pore:['毛穴の中','毛穴',254,140],melanin:['シミのもとを作る所','表皮',105,180],vessel:['赤みに関わる所','真皮',105,268],collagen:['ハリを支える所','真皮',105,214]};
+const skin=z=>{
+ const lt=(f,x)=>{let b='';for(let r=0;r<4;r++)for(let i=-1;i<10;i++){const x0=i*40+(r%2?20:0)+2,y=62+r*17;for(const[l,R]of[[Math.max(x0,0),Math.min(x0+36,226)],[Math.max(x0,282),Math.min(x0+36,360)]])if(R-l>4)b+=`<rect x="${l}" y="${y}" width="${R-l}" height="13" rx="4" fill="${f}"/>`}return b};
+ let e='';for(let r=0;r<3;r++)for(let i=0;i<13;i++){const x=14+i*28+(r%2?14:0);if(x<216||x>292&&x<356)e+=`<circle cx="${x}" cy="${144+r*21}" r="8" fill="#eebfad"/>`}
+ const hole=f=>`<path d="M222 50Q240 62 240 100V226Q240 250 254 250T268 226V100Q268 62 286 50Z" fill="${f}"/>`,sebum=f=>`<path d="M243 96H265V226Q265 244 254 244T243 226Z" fill="${f}"/>`,film=f=>`<path d="M0 50H226Q236 54 240 62H0ZM282 50H360V62H268Q272 54 282 50Z" fill="${f}"/>`;
+ const wave=(c,w)=>[222,240,258].map(y=>`<path d="M0 ${y}q30-14 60 0t60 0 60 0 60 0 60 0 60 0" fill="none" stroke="${c}" stroke-width="${w}"/>`).join(''),ves=(c,w)=>`<path d="M0 284C80 262 130 300 200 278S310 292 360 270" fill="none" stroke="${c}" stroke-width="${w}"/>`,star=(f,x='')=>`<path d="M96 180l7 10 13-6-5 12 12 6-14 3 1 13-11-8-10 9-1-13-14-1 11-8-7-11 13 4z" fill="${f}" ${x}/>`;
+ const B='#1539e0',H='#c9d6ff',G1='#d6d3d8',G2='#ece9ed';
+ const on={film:()=>`<path d="M0 42H224Q238 48 241 64H0ZM284 42H360V64H267Q270 48 284 42Z" fill="${B}"/>`,mortar:()=>`<rect y="58" width="360" height="72" fill="${B}"/>${lt('#fff')}${hole(G1)}${sebum(G2)}`,brick:()=>`<rect y="58" width="360" height="72" fill="${H}"/>${lt(B)}${hole(G1)}${sebum(G2)}`,pore:()=>`<path d="M222 50Q240 62 240 100V226Q240 250 254 250T268 226V100Q268 62 286 50Z" fill="${H}" stroke="${B}" stroke-width="3"/>${sebum(B)}`,
+  melanin:()=>`<circle cx="102" cy="197" r="36" fill="${H}" stroke="${B}" stroke-width="3"/>${star(B,'transform="translate(102 197) scale(1.2) translate(-100 -198)"')}`,
+  collagen:()=>`<rect y="202" width="360" height="66" fill="${H}"/>${wave(B,8)}${hole(G1)}${sebum(G2)}`,vessel:()=>`<rect y="254" width="360" height="46" fill="${H}"/>${ves(B,11)}`}[z],L=ZL[z];
+ const w=L?`ここで働く：${L[0]}`.length*13+26:0,bx=L?Math.min(Math.max(L[2]-w/2,6),354-w):0;
+ const lab=(t,x,y)=>L&&L[1]===t?`<rect x="${Math.min(x-8,344-t.length*14)}" y="${y-16}" width="${t.length*14+16}" height="22" rx="11" fill="#1539e0" stroke="#fff" stroke-width="2"/><text x="${Math.min(x-8,344-t.length*14)+t.length*7+8}" y="${y}" text-anchor="middle" class="hi">${t}</text>`:`<text x="${x}" y="${y}">${t}</text>`;
+ return `<svg viewBox="0 ${L?-34:0} 360 ${L?334:300}" class="${L?'hl':''}" role="img" aria-label="肌の断面図。${Z[z]||''}が青く光っています">
+ <g class="bs"><rect y="58" width="360" height="72" fill="#fbeee4"/>${lt('#efc3ad')}<rect y="130" width="360" height="70" fill="#f9e4da"/>${e}<rect y="200" width="360" height="100" fill="#f5d3cb"/>${wave('#fffaf8',4)}${ves('#d58792',5)}${hole('#cfa08f')}${sebum('#fbe7a6')}${star('#a5765c')}${film('#cfe3f2')}</g>
+ ${on?`<g class="on">${on()}</g>`:''}${lab('表面',8,36)}${lab('毛穴',z==='pore'?276:242,36)}${lab('角質層',306,102)}${lab('表皮',306,170)}${lab('真皮',306,290)}
+ ${L?`<g class="pt"><path d="M${L[2]} -6V${L[3]-9}" stroke="#fff" stroke-width="8"/><path d="M${L[2]} -6V${L[3]-8}" stroke="#171717" stroke-width="3.5"/><path d="M${L[2]-10} ${L[3]-13}h20L${L[2]} ${L[3]+3}z" fill="#171717" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/></g><rect x="${bx}" y="-30" width="${w}" height="28" rx="14" fill="#171717"/><text x="${bx+w/2}" y="-11" text-anchor="middle" class="pl">ここで働く：${L[0]}</text>`:''}</svg>`};
+const fig=d=>`<div class="fig">${skin(d&&d.z)}<p>${d?`<b>${d.n}</b>は<b class="bl">${Z[d.z]}</b>で働く。`:''}</p></div>`;
+/* 成分の役割ごとの色と質感の見本 */
+const GC={'うるおす':['#a9d9f2',0],'守る':['#f6d9a8',1],'落ち着かせる':['#b4dfcb',2],'ニキビ・皮脂':['#d5df9c',3],'角質':['#f3c1ae',3],'くすみ・跡':['#f1c6d8',2],'ハリ':['#cfc4ec',1],'酸化を防ぐ':['#f3bd8f',0],'発酵':['#e2cfb2',2],'植物':['#b5d3a7',2],'防腐剤・香料など':['#d3d3db',3]};
+const SH=[
+ '<circle cx="26" cy="32" r="18"/><circle cx="45" cy="15" r="7"/><path d="M15 29q2-9 10-10" class="h"/>',
+ '<path d="M28 6q7 0 10 4 7 1 9 7 5 5 3 12-1 7-7 10-4 7-12 8-8 2-13-4-8-2-10-9-4-7 1-13 1-7 8-9 4-6 11-6z"/><path d="M29 28q-5-1-4-5 2-5 8-4 7 2 6 10-2 9-12 9-11-1-11-12 1-9 9-12" class="h"/>',
+ '<path d="M7 38Q4 27 15 23T34 13q12-7 15 1t-7 14-11 9-13 9T7 38z"/><path d="M14 35q9-9 26-17" class="h"/>',
+ '<path d="M9 42q2-9 11-12 6-12 13-3 13 2 15 13 0 6-19 6T9 42z"/><circle cx="13" cy="20" r="3"/><circle cx="41" cy="14" r="4"/><circle cx="27" cy="11" r="2.5"/><circle cx="48" cy="25" r="2.5"/>'];
+const sw=d=>{const g=GC[d.g]||GC['防腐剤・香料など'];return `<svg class="sw" viewBox="0 0 56 56" aria-hidden="true"><g fill="${g[0]}">${SH[g[1]].replace(/class="h"/g,'fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"')}</g></svg>`};
+const IR=['低め','少しあり','あり','強め'];
+const more=(d,f)=>`<div class="in">${f?`<div class="${f}">${fig(d)}</div>`:''}<dl><div><dt>肌で起きること</dt><dd>${d.how}</dd></div><div><dt>こんな人に</dt><dd>${d.one}</dd></div><div><dt>始め方</dt><dd>${d.st}</dd></div><div><dt>期待しすぎないで</dt><dd>${d.no}</dd></div></dl>
+<details><summary>もっとくわしく</summary><dl><div><dt>成分表の名前</dt><dd>${d.lab}</dd></div><div><dt>刺激</dt><dd>${IR[d.ir]}</dd></div><div><dt>根拠（仮）</dt><dd>${d.ev}</dd></div></dl></details>${has(d).length?`<details><summary>この成分が入った商品</summary>${has(d).slice(0,4).map(p=>`<button class="lk" data-pr="${p.id}">${pic(p.t,p)}<span>${p.b}<br>${p.n}</span></button>`).join('')}</details>`:''}</div>`;
+const card=(d,f,t)=>`<article class="card ${st.ing===d.id?'sel':''}"><button data-ing="${d.id}" aria-expanded="${st.ing===d.id}">${sw(d)}<span><b class="t">${d.n}</b>${d.al?`<small>${d.al}</small>`:''}${t||d.m}</span></button>${st.ing===d.id?more(d,f):''}</article>`;
+/* 見出しの後ろの円と曲線。画面ごとに置き方だけ変える */
+/* 背景：とろっとした帯と、美容液のつぶ。スマホでは文字にかからない位置のつぶ(bm)だけ出す */
+const bub=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#d3)" stroke="url(#d4)" stroke-width="${Math.max(1.6,r/26)}"/><path d="M${x-r*.68} ${y-r*.12}A${r*.7} ${r*.7} 0 0 1 ${x-r*.1} ${y-r*.7}Q${x-r*.12} ${y-r*.3} ${x-r*.68} ${y-r*.12}z" fill="#fff" opacity=".75"/><path d="M${x+r*.1} ${y+r*.82}A${r*.83} ${r*.83} 0 0 0 ${x+r*.82} ${y+r*.12}Q${x+r*.55} ${y+r*.6} ${x+r*.1} ${y+r*.82}z" fill="#fff" opacity=".6"/>`;
+const DC={nayami:[512,240,82],ninki:[520,232,80],docchi:[500,250,84],yomu:[530,238,86],jiten:[515,228,82]};
+const deco=()=>`<svg class="deco" viewBox="0 0 988 450" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><defs><linearGradient id="d1" x1=".8" y1="0" x2=".1" y2="1"><stop stop-color="#fdd257"/><stop offset=".45" stop-color="#ffe59a"/><stop offset=".7" stop-color="#fdd667"/><stop offset="1" stop-color="#fff0c6"/></linearGradient><linearGradient id="d2" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fdd96f"/><stop offset="1" stop-color="#fff0c8"/></linearGradient><radialGradient id="d3" cx=".62" cy=".7" r=".75"><stop stop-color="#fff3cc"/><stop offset=".45" stop-color="#ffdf80"/><stop offset="1" stop-color="#fbc233"/></radialGradient><linearGradient id="d4" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6da"/><stop offset="1" stop-color="#f3b21e"/></linearGradient></defs><path d="M450 0C385 80 360 180 372 275Q470 250 522 160 525 70 580 0z" fill="#ffeec0"/><path d="M775 0C690 70 620 170 560 260 500 340 440 410 340 450H988V0z" fill="#fff3d6"/><path d="M580 0C535 60 527 110 522 160 480 245 380 270 270 310 180 345 110 400 70 450H340C450 410 500 340 560 260 620 170 690 70 775 0z" fill="url(#d1)"/><path d="M775 0C690 70 620 170 560 260 500 340 440 410 340 450" fill="none" stroke="#fff" stroke-width="5" opacity=".85"/><path d="M988 146C850 130 740 190 600 332 720 290 890 290 988 160z" fill="url(#d2)"/><path d="M600 332C740 190 850 130 988 146" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>${bub(...(DC[st.v]||DC.ninki))}<g class="bd">${bub(150,150,40)+bub(262,250,54)+bub(330,150,12)+bub(592,367,26)}</g><g class="bm">${bub(600,372,25)+bub(402,150,14)}</g></svg>`;
+const hero=(t,x,d)=>`<div class="hero">${deco()}<div class="w"><h2 class="big">${t}</h2>${d?`<p class="ds">${d}</p>`:''}${x}</div></div>`;
+/* 悩みの絵：肌を丸く切り取ったもの */
+/* 悩みと肌タイプの絵。地の色・線の太さ2.2・色数・中の余白をそろえてある */
+const FACE={
+simi:'<g fill="#a56f4e"><ellipse cx="20.5" cy="22" rx="6" ry="5"/><circle cx="35" cy="20" r="2.4"/><ellipse cx="33.5" cy="33" rx="4.4" ry="4"/><circle cx="21" cy="37" r="2.4"/></g>',
+are:'<circle cx="27" cy="27" r="15" fill="#e8697b" opacity=".4"/><path d="M17 20l4 5-4 6M27 16l-3 7 6 4-2 8M37 20l-3 6 4 6" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+kuro:'<path d="M23.5 13q0 12-6.5 18.5 0 6.5 6.5 5.5 3.5 3.5 7 0 6.5 1 6.5-5.5-6.5-6.5-6.5-18.5" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g fill="#6b3a2d"><circle cx="22.5" cy="31.5" r="1.6"/><circle cx="27" cy="28.5" r="1.6"/><circle cx="31.5" cy="31.5" r="1.6"/><circle cx="27" cy="34" r="1.6"/></g>',
+kona:'<g fill="#fff"><path d="M15 20l7-3.5 3.5 5.5-6.5 3.5zM30.5 17.5l8 1-1 6.5-7-1zM18 34l6-3 4.5 5.5-7 3.5zM33.5 31.5l6 1-1.5 6.5-6-2z"/></g>',
+kuma:'<path d="M13.5 24q13.5-12 27 0-13.5 10.5-27 0z" fill="#fff" stroke="#9c5743" stroke-width="2.2" stroke-linejoin="round"/><circle cx="27" cy="23.5" r="4" fill="#6b3a2d"/><path d="M16 34q11 7 22 0" fill="none" stroke="#8f7fa3" stroke-width="4" stroke-linecap="round"/>',
+koj:'<path d="M12 27q7.5-6.5 15 0-7.5 5.5-15 0z" fill="#fff" stroke="#9c5743" stroke-width="2.2" stroke-linejoin="round"/><path d="M31.5 23.5l8.5-5M32.5 27.5h9.5M31.5 31.5l8.5 5" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+sun:'<circle cx="27" cy="27" r="24" fill="#e8697b" opacity=".5"/><circle cx="27" cy="27" r="6.5" fill="#ffd54a"/><path d="M27 14v3M27 37v3M14 27h3M37 27h3M17.8 17.8l2.1 2.1M34.1 34.1l2.1 2.1M36.2 17.8l-2.1 2.1M19.9 34.1l-2.1 2.1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+hig:'<path d="M20 25q7 4.5 14 0" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 32v3.5M20 34.5v3.5M24.7 36v3.5M29.3 36v3.5M34 34.5v3.5M38.5 32v3.5" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g fill="#e8697b" opacity=".6"><circle cx="16" cy="24" r="3.4"/><circle cx="38" cy="24" r="3.4"/></g>',
+yur:'<path d="M12 27q5-9 10 0t10 0 10 0" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g fill="#e8697b" opacity=".6"><circle cx="20" cy="37" r="3.4"/><circle cx="34.5" cy="16.5" r="3.4"/></g>',
+t1:'<path d="M27 13.5q8 9.5 8 16a8 8 0 0 1-16 0q0-6.5 8-16z" fill="#fff" stroke="#9c5743" stroke-width="2.2" stroke-dasharray="3.5 4" stroke-linecap="round"/>',
+t2:'<path d="M27 13.5q8 9.5 8 16a8 8 0 0 1-16 0q0-6.5 8-16z" fill="#ffd54a" stroke="#fff" stroke-width="2.2"/>',
+t3:'<path d="M3 27a24 24 0 0 1 48 0z" fill="#ffd54a" opacity=".85"/><path d="M16 34.5l4 3.5M25.5 34.5l2.5 5.5M34.5 34.5l4 4" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+t4:'<path d="M27 13.5q8 9.5 8 16a8 8 0 0 1-16 0q0-6.5 8-16z" fill="#ffd54a" stroke="#fff" stroke-width="2.2"/><path d="M27.5 22.5l-3 5 4.5 2.5-2.5 4.5" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+t5:'<circle cx="27" cy="27" r="15" fill="#e8697b" opacity=".45"/><path d="M29 16.5l-6.5 11.5h8.5l-5.5 10.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+t6:'<path d="M20 22.5v.1M34 22.5v.1M19 31q8 6.5 16 0" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+acne:'<g fill="#e8697b"><circle cx="20.5" cy="22" r="4.8"/><circle cx="34.5" cy="29.5" r="5.6"/><circle cx="21.5" cy="37" r="3.6"/></g><g fill="#fff"><circle cx="20.5" cy="21.2" r="1.6"/><circle cx="34.5" cy="28.7" r="1.9"/></g>',
+red:'<circle cx="27" cy="27" r="15" fill="#e8697b" opacity=".45"/><circle cx="27" cy="27" r="8" fill="#e8697b" opacity=".7"/>',
+dry:'<path d="M14 21l8 5 2 8-5 7M22 26l10.5-4.5 7.5 4.5M24 34l10.5 2.5 3 5M32.5 21.5l2-8" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+oil:'<g fill="#ffd54a" stroke="#fff" stroke-width="2.2"><path d="M21 14.5q6 7.5 6 12.5a6 6 0 0 1-12 0q0-5 6-12.5z"/><path d="M35 24q5 6 5 10a5 5 0 0 1-10 0q0-4 5-10z"/></g>',
+pore:'<g fill="#9c5743"><circle cx="19" cy="19" r="2.6"/><circle cx="29" cy="16" r="2.6"/><circle cx="37.5" cy="22.5" r="2.6"/><circle cx="16.5" cy="29" r="2.6"/><circle cx="27" cy="27" r="2.6"/><circle cx="36" cy="33" r="2.6"/><circle cx="25" cy="38" r="2.6"/></g>',
+mark:'<ellipse cx="20.5" cy="22" rx="6" ry="5" fill="#a56f4e"/><ellipse cx="34.5" cy="30.5" rx="6.4" ry="5.4" fill="#e8697b"/><ellipse cx="21.5" cy="37" rx="4" ry="3.4" fill="#a56f4e"/>',
+kus:'<path d="M27 3a24 24 0 0 0 0 48z" fill="#a08d83" opacity=".6"/><path d="M37 19v9M32.5 23.5h9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+har:'<path d="M14 20q13 8 26 0M14 28q13 8 26 0M14 36q13 8 26 0" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+gow:'<path d="M13 21l4.7-4 4.7 4 4.6-4 4.7 4 4.7-4 4.6 4M13 30l4.7-4 4.7 4 4.6-4 4.7 4 4.7-4 4.6 4M13 39l4.7-4 4.7 4 4.6-4 4.7 4 4.7-4 4.6 4" fill="none" stroke="#9c5743" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'};
+const face=i=>`<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" fill="#f8cbb1"/>${FACE[i]||''}</svg>`;
+const cmp=l=>`<div class="cmp">${l.map(([t,a,b],i)=>`<div class="r${i?'':' top'}">${t?`<h4>${t}</h4>`:''}<div>${a}</div><div>${b}</div></div>`).join('')}</div>`;
+
+/* w＝悩み、t＝肌タイプ。片方だけでも、両方かけ合わせてもいい */
+const CALM=['are','kona','sun'],OILY=['acne','pore','kuro','oil'],xid=n=>nm(n)||(n==='ガラクトミセス'?'gal':n);
+const pick=()=>{const T=st.z==='t',w=N.find(n=>n.id===(T?st.xc:st.c))||(T?null:N[0]),t=HD.find(n=>n.id===(T?st.h:st.xh))||(T?HD[0]:null),s=w?(w.s?w.s[st.s]||w.s[0]:w):t,from=new Map(),out=[];
+ const add=(a,k)=>a.forEach(i=>{const d=G[xid(i)];if(d&&!from.has(d))from.set(d,k)});
+ add(s.i,w?'w':'t');if(w&&t&&s.i.length)add(t.i.filter(i=>!(i==='vas'&&OILY.includes(w.id))&&!s.i.includes(i)).slice(0,2),'t');if(st.more&&s.x)add(s.x,w?'w':'t');
+ let l=[...from.keys()];const lim=st.sens||w&&CALM.includes(w.id)?0:t&&t.id==='t5'?1:9;
+ if(st.preg){out.push(...l.filter(d=>d.preg));l=l.filter(d=>!d.preg)}
+ if(lim<9&&s.i.length){out.push(...l.filter(d=>d.ir>lim));l=l.filter(d=>d.ir<=lim);for(const i of['cer','pan','vas'])if(l.length<3&&!l.includes(G[i]))l.push(G[i])}
+ return{w,t,s,l,out,from,lim}};
+/* 商品えらび。確認できた成分の重なりで点をつける。どの商品にも入っている成分ほど点を低くする */
+const STEP=['化粧水','美容液','乳液','クリーム','日焼け止め'],isPart=p=>/全成分は/.test(p.w)&&/未確認|確認中|途中/.test(p.w);
+const goods=({w,t,s,lim})=>{const P0=PR.filter(p=>p.L.length),df=new Map();P0.forEach(p=>new Set(p.L.map(x=>x[1])).forEach(d=>df.set(d,(df.get(d)||0)+1)));
+ const W=new Map(),put=(a,v,k)=>(a||[]).forEach(i=>{const d=G[xid(i)];if(d&&d.ir<=lim&&!(W.get(d)?.v>=v))W.set(d,{v,k})});
+ if(w&&s.i.length){put(s.i,3,'w');put(s.x,1.2,'w')}if(t){put(t.i.filter(i=>!(i==='vas'&&w&&OILY.includes(w.id))),w?1.5:3,'t');put(t.x,w?.6:1.2,'t')}
+ if(lim<9)put(['cer','pan',...(w&&OILY.includes(w.id)?[]:['vas'])],1.6,w?'w':'t');
+ const dry=t&&['t1','t4','t5'].includes(t.id),need=w&&s.i.length;
+ const ok=p=>{const ds=p.L.map(x=>x[1]);if(st.preg&&(p.pg||isPart(p)||ds.some(d=>d.preg)))return false;if(lim<9&&(p.e!==0||p.f!==0||p.pg||isPart(p)||ds.some(d=>d.ir>=2)))return false;return true};
+ const rate=(f,k)=>P0.filter(p=>f(p)&&ok(p)&&!/ハイドロキノン/.test(p.i)).map(p=>{const hit=[...new Set(p.L.filter(x=>x[0]!=='パルミチン酸アスコルビル').map(x=>x[1]))].filter(d=>W.has(d)&&d.id!=='uv').map(d=>({d,k:W.get(d).k,v:W.get(d).v*(Math.log(P0.length/df.get(d))+.2)})).sort((a,b)=>b.v-a.v);return{p,hit,v:hit.reduce((a,x)=>a+x.v,0)-(dry&&p.e===1?3:0)}}).filter(x=>x.hit.length&&(!need||k==='日焼け止め'||x.hit.some(h=>h.k==='w'))).sort((a,b)=>b.v-a.v);let unk=0;const res=STEP.filter(k=>!(k==='クリーム'&&t&&t.id==='t2')).map(k=>{const bs=new Set(),all=rate(p=>p.t===k&&p.pl!=='H'&&!(/目もと用/.test(p.w)&&!(w&&['kuma','koj'].includes(w.id))),k);if(st.yo)unk+=all.filter(x=>!x.p.p).length;const l=st.yo?all.filter(x=>x.p.p&&x.p.p<=st.yo):all;return[k,l.filter(x=>!bs.has(x.p.b)&&bs.add(x.p.b)).slice(0,st.gm?3:1),l.length?null:all.filter(x=>x.p.p).sort((a,b)=>a.p.p-b.p.p)[0]?.p]});/* 皮膚科・クリニック専売は別枠。いちばん見たい成分が入ったものだけ */const key=x=>x.hit.some(h=>h.v>0&&W.get(h.d).v>=3&&h.d.id!=='gly');res.cl=rate(p=>p.pl==='H','').filter(x=>key(x)&&(!st.yo||x.p.p&&x.p.p<=st.yo)).slice(0,st.gm?3:2);res.unk=unk;return res};
+const gi=({p,hit})=>pli(p,`${line(p)}<br><span class="why">合う成分：${hit.slice(0,4).map(h=>h.d.n).join('、')}</span>${[p.e===1?'エタノール入り':'',p.f===1?'香料・精油入り':'',p.pg?'レチノールの仲間入り':'',isPart(p)?'一部の成分だけで判断':''].filter(Boolean).map(x=>`<span class="tg">${x}</span>`).join('')}`);
+const goodsHtml=q=>{const{w,t,s,lim}=q;if(!t&&!s.i.length)return'';if(!PR.length)return`<h2 class="sec">合いそうな商品</h2>${wait()}`;const gs=goods(q);
+ return`<h2 class="sec">合いそうな商品</h2><p class="sub">${w&&t&&!s.i.length?'この悩みは化粧品だけでは難しいので、肌タイプに合わせて選んだ。':'上の成分が入っている商品を、使う順に。'}${w&&CALM.includes(w.id)?'荒れている間は、いま平気なものを続けるのが先。買いかえるときの候補にしてね。':''}${lim<9?'しみやすいときなので、全成分を確認できて、エタノールと香料・精油が入っていないものだけ。':''}${st.preg?'妊娠中に避けたい成分が見つかったものと、全成分を確認できていないものは外した。使う前に主治医にも確認しよう。':''}</p>
+ <p style="margin-top:14px"><b>1つあたりの予算</b></p><div class="chips yo">${[0,2000,3000,5000].map(y=>`<button data-yo="${y}" aria-pressed="${(st.yo||0)===y}">${y?yen(y)+'まで':'指定なし'}</button>`).join('')}</div>${gs.unk?`<p class="sub">価格がわからない${gs.unk}点は外した。</p>`:''}
+ ${gs.map(([k,l,ch])=>`<h3 class="stp">${k}</h3>${l.length?`<div class="list g2 pp">${l.map(gi).join('')}</div>`:ch?`<p class="sub">この予算では見つからなかった。いちばん安い候補は${yen(ch.p)}。</p><div class="list g2 pp" style="margin-top:8px">${pli(ch,line(ch))}</div>`:'<p class="sub">条件に合うものが見つからなかった。</p>'}`).join('')}
+ ${gs.cl.length?`<h3 class="stp">皮膚科・クリニックで買えるもの</h3><p class="sub">ドラッグストアには置いていない化粧品。薬ではなく、保険はきかない。使い方を相談しながら買える。</p><div class="list g2 pp" style="margin-top:8px">${gs.cl.map(gi).join('')}</div>`:''}
+ <p style="margin-top:16px"><button id="gm" aria-pressed="${!!st.gm}">${st.gm?'1つずつにもどす':'ほかの候補も見る'}</button></p><p class="sub" style="margin-top:12px">全部そろえなくて大丈夫。新しく使うのは1つずつ。成分の重なりで選んだもので、入っている量まではわからないし、効く順でもない。価格は定価や参考価格で、店によって違う。洗顔とクレンジングは、洗い流すと成分が残りにくいので入れていない。</p>`};
+const SI={"n":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9 10v.1M15 10v.1M8.5 15.5q3.5-2.8 7 0\"/>","t":"<path d=\"M12 3.5q6.5 7 6.5 11a6.5 6.5 0 0 1-13 0q0-4 6.5-11z\"/>","now":"<path class=\"cr\" d=\"M4 18.5L3 8l5 4 4-7 4 7 5-4-1 10.5z\"/>","tr":"<path d=\"M12 4.5c5 0 8.5 3 8.5 7s-3.5 7-8.5 7q-1.5 0-2.800-.3L5 20.5l.8-3.700Q3.5 14.700 3.5 11.5c0-4 3.5-7 8.5-7zM8.5 11.5v.1M12 11.5v.1M15.5 11.5v.1\"/>","aw":"<path d=\"M8 4h8v5.5a4 4 0 0 1-8 0zM8 5.5H4.5q0 4.5 3.800 5M16 5.5h3.5q0 4.5-3.800 5M12 13.5V17M8.5 20h7M10 20q0-3 2-3t2 3\"/>","pr":"<path d=\"M5.5 8h13l.8 10.5q0 2-2 2H6.700q-2 0-2-2zM8.800 10.5V7a3.200 3.200 0 0 1 6.400 0v3.5\"/>","i":"<path d=\"M12 3.5q6.5 7 6.5 11a6.5 6.5 0 0 1-13 0q0-4 6.5-11z\"/>","r":"<path d=\"M8 7h9M8 12h9M8 17h5M4 7v.1M4 12v.1M4 17v.1\"/>","a":"<path d=\"M12 4l9 16H3zM12 10v4.5M12 17v.1\"/>","p":"<path d=\"M10 3h4v4h-4zM8 7h8q2 1.5 2 4v8q0 2-2 2H8q-2 0-2-2v-8q0-2.5 2-4z\"/>"};
+const YS=[['p','商品を選ぶ'],['r','成分を貼る'],['a','合わない理由']];
+const seg=(k,l)=>`<div class="seg">${l.map(([v,t])=>`<button data-k0="${k}" data-v0="${v}" aria-pressed="${st[k]===v}"><svg viewBox="0 0 24 24" aria-hidden="true">${SI[v]||''}</svg>${t}</button>`).join('')}</div>`;
+const awanai=()=>views.aw0(),yen=n=>n.toLocaleString('ja-JP')+'円',W=['入っていない','入っている','未確認'];
+const views={
+ninki(){if(!PR.length)return hero('いま人気のもの','')+`<div class="w body">${wait()}</div>`;const nw=NOW.find(x=>x.t===st.n)||NOW[0],wh=WH.find(x=>x.k===st.w)||WH[0],ty=TY.includes(st.t)?st.t:'',m=['now','tr','aw','pr'].includes(st.m)?st.m:'now',l=PR.filter(p=>!ty||p.t===ty).sort((a,b)=>b.aw.length-a.aw.length);
+ const top=hero('いま人気のもの',seg('m',[['now','順位'],['tr','話題'],['aw','賞'],['pr','商品']]),'口コミ、話題、受賞から、いま選ばれているもの。'),wrap=x=>top+`<div class="w body">${x}</div>`;
+ if(m==='tr')return wrap(`<h2>話題の成分</h2><p class="sub">話題になっていることと、効くことは別。根拠の目安もつけたよ。</p><div class="list g2">${TR.map(([n,t])=>{const d=D.find(x=>x.n===n);return d?card(d,'all',`${t}<small>根拠は${d.ev}（仮）</small>`):`<article class="pl"><b>${n}</b>${t}</article>`}).join('')}</div>${RK.some(k=>/^sns/.test(k.k))?`<h2 class="sec">SNSトレンド</h2><p class="sub" style="margin-bottom:14px">人気の美容YouTuberが動画で紹介した商品。順位ではなく、紹介した人に合ったもの。開発に関わった商品や、コラボ販売がふくまれることもある。</p>${RK.filter(k=>/^sns/.test(k.k)).map(rkTable).join('')}`:''}`);
+ if(m==='aw')return wrap(`<h2>いろんな賞で選ばれた商品</h2><p class="sub">選び方が違う3つ以上のランキングに出てきたもの。1つだけの1位より、偏りが少ない。</p><div class="list g2 pp">${PR.filter(p=>srcs(p).length>2).sort((a,b)=>srcs(b).length-srcs(a).length).map(p=>pli(p,`${srcs(p).join('、')}<br><span class="aw">${srcs(p).length}つで受賞</span>`)).join('')}</div>
+ <h2 class="sec">どのランキングを見る？</h2><div class="chips">${WH.map(x=>`<button data-w="${x.k}" aria-pressed="${wh.k===x.k}">${x.t}</button>`).join('')}</div>
+ ${RK.filter(k=>wh.rk.includes(k.k)).map(rkTable).join('')||'<p class="sub">売れ筋は毎日変わるので、ここには載せていない。下のリンクから今の順位を見てね。</p>'}
+ ${wh.w.map(x=>`<div class="note"><h3>${x[0]}</h3><p>${x[1]}</p><p class="sub">気をつけること：${x[2]}</p><a href="${x[3]}">サイトを見る</a></div>`).join('')}
+ <p class="sub" style="margin-top:14px">人気の順位で、自分の肌に合う順ではない。</p>`);
+ if(m==='pr')return wrap(`<h2>商品をさがす</h2><p class="sub">${PR.length}点。@cosme、楽天、Qoo10、オリーブヤングの人気、いろんな賞、SNSの話題から集めた。</p><p style="margin-top:14px"><input type="text" id="pq" aria-label="商品をさがす" value="${esc(st.pq)}" placeholder="ブランド名や商品名"></p><div class="chips" style="margin-bottom:6px">${['',...TY].map(t=>`<button data-t="${t}" aria-pressed="${ty===t}">${t||'すべて'}</button>`).join('')}</div><div class="chips pf" style="margin-top:6px">${PF.map(([k,t])=>`<button data-pf="${k}" aria-pressed="${st.pf.includes(k)}">${t}</button>`).join('')}</div><div id="pl">${plist()}</div>`);
+ const sp=SHOP.find(x=>x.k===st.src),sc=`<div class="chips tabs" style="margin:0 -20px 10px">${[['','@cosme'],...SHOP.map(x=>[x.k,x.t])].map(([k,t])=>`<button data-src="${k}" aria-pressed="${(sp?sp.k:'')===k}">${t}</button>`).join('')}</div>`;
+ if(sp)return wrap(sc+`<h2>${sp.t}の人気ランキング</h2><p class="sub">${sp.f}。</p><ol class="now" style="margin-top:16px">${sp.r.map(([no,x,t],i)=>rankCard(x,i,t,no)).join('')}</ol><p class="sub" style="margin-top:12px">${jd(sp.d)}時点。${sp.w}<a href="${sp.s}">確認したページ</a><br>人気の順で、自分の肌に合う順ではない。</p>`);
+ return wrap(sc+`<h2>@cosmeの人気ランキング</h2><p class="sub">最近3か月の口コミから。最後に確認した日：${jd(CHK)}${old()?'。3週間以上たっているので、順位が変わっているかも。':''}</p><div class="chips">${NOW.map(x=>`<button data-n="${x.t}" aria-pressed="${nw===x}">${x.t}</button>`).join('')}</div>${nw?`<ol class="now">${nw.r.map((x,i)=>rankCard(x,i,nw.t)).join('')}</ol><p class="sub" style="margin-top:12px">${jd(nw.d)}の順位（${nw.f}の口コミ）。<a href="${nw.s}">@cosmeで見る</a><br>人気の順で、自分の肌に合う順ではない。</p>`:''}<details><summary>前から変わったこと</summary><ul>${LOG.slice(0,8).map(x=>`<li><b>${jd(x.d)}</b>　${x.t}</li>`).join('')}</ul><p class="sub">毎週土曜日に自動で調べ直している。</p></details>`)},
+sagasu(){return hero('何を<wbr>さがす？',`<p style="margin-top:18px"><input type="text" id="sq" enterkeyhint="search" autocomplete="off" aria-label="商品や成分をさがす" value="${esc(st.sq||'')}" placeholder="商品名、ブランド、成分"></p>${PR.length?`<p style="margin-top:14px"><label><span class="sub">ブランドから選ぶ</span><select id="sb"><option value="">ブランドを選ぶ</option>${bOpt(st.sb)}</select></label></p>`:''}`,'英語のブランドは、カタカナでもさがせる。')+`<div class="w body" id="sr">${PR.length?found():wait()}</div>`},
+item(){if(!PR.length)return hero('商品','')+`<div class="w body">${wait()}</div>`;const p=PR.find(p=>p.id===st.it);if(!p)return views.sagasu();
+ const m=new Map();p.L.forEach(([x,d])=>m.set(d,[...(m.get(d)||[]),x]));const un=p.i.split('、').filter(x=>x&&!info(x)),part=/全成分は/.test(p.w)&&/未確認|確認中|途中/.test(p.w),g=GS.filter(g=>g!=='防腐剤・香料など').map(g=>[g,[...m.keys()].filter(d=>d.g===g).length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(a=>a[0]),g0=p.L[0]&&p.L[0][1].g,al=PR.filter(x=>x.b===p.b&&x!==p);
+ return `<div class="hero">${deco()}<div class="w"><button class="bk" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>もどる</button><div class="it">${pic(p.t,p)}<div><p class="sub">${p.b}　${p.t}</p><h2>${p.n}</h2><p class="price">${p.p?yen(p.p):'価格は店で確認'}</p>${p.q?`<p class="sub">${p.q}${p.u}${p.p?`、1${p.u}あたり${(p.p/p.q).toFixed(1)}円`:''}</p>`:''}</div></div><div class="acts" style="margin-top:14px;align-items:center;gap:8px 18px"><button class="go" data-cp="${p.id}">ほかの商品とくらべる</button>${ph(p.b+' '+p.n)}</div></div></div>
+ <div class="w body"><div class="yn"><div><span class="sub">エタノール</span><b>${W[p.e]}</b></div><div><span class="sub">香料・精油</span><b>${W[p.f]}</b></div></div>
+ ${p.pg?'<p class="note" style="margin:0 0 24px"><b>レチノールの仲間が入っている。</b>妊娠中や妊娠を考えているときは避けて、主治医に確認しよう。</p>':''}
+ ${p.i?`<h2>入っている成分</h2><p class="sub">${part?'全成分はまだ確認できていない。わかっている成分だけ。':'主な成分だけ。'}押すと、何をする成分かわかる。</p>${g.length?`<p class="lead" style="margin:16px 0 8px">「${(g0&&!['うるおす','守る','防腐剤・香料など'].includes(g0)?[...new Set([g0,...g])].slice(0,2):g).join('」と「')}」の成分が入っている。</p>`:''}<div class="list g2">${[...m].map(([d,x])=>card(d,'all',`${d.m}${x.join('、')!==d.n?`<small>成分表では：${x.join('、')}</small>`:''}`)).join('')}</div>${un.length?`<p class="sub" style="margin:18px 0 8px">辞典にまだない成分</p><div class="set">${un.map(x=>`<span>${x}</span>`).join('')}</div>`:''}`:`<h2>入っている成分</h2><p class="note">この商品の成分は、まだ確認できていない。箱や公式サイトの全成分を「成分チェック」に貼ると、説明が出るよ。</p><p style="margin-top:12px"><button data-yr="1">成分表を貼って調べる</button></p>`}${zen(p)}
+ <h2 class="sec" style="margin-bottom:12px">商品のこと</h2><dl class="facts">${[['知っておくこと',p.w],['人気',[p.r?pop1(p):'',...(p.sh||[]).map(x=>`${x[1]} ${x[2]}位`),p.v?`美容YouTuberの動画${p.v}本で紹介`:''].filter(Boolean).join('<br>')],['受賞',p.aw.join('<br>')],['通販の価格',p.px?shp(p)+'<br><span class="sub">2026年11〜12月に確認。Qoo10はセール価格</span>':''],['出典',`<a href="${p.s}">確認したページ</a>`]].filter(x=>x[1]).map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl><p class="sub" style="margin-top:10px">価格も成分も変わる。買う前に、箱の全成分を見てね。</p>
+ ${al.length?`<h2 class="sec">${p.b}のほかの商品</h2><div class="list g2 pp">${al.slice(0,6).map(p=>pli(p,line(p))).join('')}</div>`:''}</div>`},
+docchi(){const sg=seg('k',[['p','商品'],['i','成分']]);if(st.k==='i')return views.seibun();if(!PR.length)return hero('どっちの<wbr>商品が合う？',sg)+`<div class="w body">${wait()}</div>`;const f=i=>PR.find(p=>p.id===i),QP=pairs(),a=f(st.pa)||f(QP[0]?.[0])||PR[0],b=f(st.pb)||f(QP[0]?.[1])||PR[1]||PR[0],side=(p,k,no)=>`<div><label>${no}つ目のブランド<select id="${k}b">${bOpt(p.b)}</select></label><label>商品<select id="${k}">${PR.filter(x=>x.b===p.b).map(x=>`<option value="${x.id}" ${x===p?'selected':''}>${x.n}（${x.t}）</option>`).join('')}</select></label></div>`;
+ const na=[...new Set(a.L.map(x=>x[1].n))],nb=[...new Set(b.L.map(x=>x[1].n))],c=na.filter(x=>nb.includes(x)),oa=na.filter(x=>!nb.includes(x)),ob=nb.filter(x=>!na.includes(x));
+ const safe=p=>p.e===0&&p.f===0,J=l=>l.join('、')||'なし';
+ const v=a===b?'同じ商品だよ。もう1つを選んでみよう。':(a.t!==b.t?`${a.t}と${b.t}なので、役割が違う。どちらかを選ぶより、順番に使う組み合わせ。`:'')+(safe(a)&&safe(b)?'どちらもエタノールと香料・精油が入っていないので、しみやすい人も候補にしやすい。':safe(a)||safe(b)?`しみやすい人は、エタノールと香料・精油が入っていない「${(safe(a)?a:b).n}」から。${(safe(a)?b:a).i?'':'もう1つは、入っているかまだ確認できていない。'}`:((a.e===1||a.f===1)&&(b.e===1||b.f===1)?'どちらもエタノールか香料・精油が入っている。しみやすい人は、ほかの商品も見てみよう。':'エタノールか香料・精油が入っているか、まだ確認できていない商品がある。しみやすい人は、全成分を見てから。'))+(a.pg||b.pg?'レチノール入りの商品は、妊娠中や妊娠を考えているときは避けよう。':'');
+ const mx=Math.max(...[a,b].map(p=>p.p&&p.q?p.p/p.q:0)),pr=p=>p.p&&!p.q?`<p class="price">${yen(p.p)}</p>`:p.p?`<p class="price">${yen(p.p)}</p><span class="bar" style="width:${Math.round(p.p/p.q/mx*100)}%"></span>1${p.u}あたり${(p.p/p.q).toFixed(1)}円<br><span class="sub">${p.q}${p.u}入り</span>`:'店で確認';
+ const set=(l)=>l.length?`<div class="set">${l.map(x=>`<span class="${c.includes(x)?'both':''}">${x}</span>`).join('')}</div>`:'未確認。公式サイトか箱の全成分を見てね。「読む」に貼ると説明が出るよ。';
+ return hero('どっちの<wbr>商品が合う？',sg+(QP.length?`<p style="margin-top:16px"><b>今の人気でくらべる</b><br><span class="sub">@cosmeの口コミ人気10位までで、成分を確認できた上位2つ（別のブランドどうし）。</span></p>`:'')+`<div class="chips">${QP.map(([x,y])=>`<button data-pp="${x},${y}" aria-pressed="${a.id===x&&b.id===y}">${f(x).t}：${f(x).b} と ${f(y).b}</button>`).join('')}</div><div class="pair">${side(a,'pa',1)}${side(b,'pb',2)}</div>`,'価格、成分、受賞を並べて、違いを見つけよう。')+`<div class="w body"><p class="lead">${v}</p>${cmp([
+ ['',...[a,b].map(p=>`${pic(p.t,p)}<span class="sub">${p.b}</span><h3>${p.n}</h3><button class="go2" data-pr="${p.id}">成分をくわしく見る</button>${ph(p.b+' '+p.n)}`)],['価格',pr(a),pr(b)],...(a.px||b.px?[['通販の価格（2026年11〜12月に確認。Qoo10はセール価格）',shp(a),shp(b)]]:[]),['エタノール',W[a.e],W[b.e]],['香料・精油',W[a.f],W[b.f]],
+ [`主な成分${c.length&&a!==b?'（黄色は、両方で確認できたもの）':''}`,set(na),set(nb)],['受賞',...[a,b].map(p=>p.aw.join('<br>')||pop1(p)||'今回調べた賞では上位になし')],['知っておくこと',...[a,b].map(p=>p.w||(p.i?'とくになし':'まだ調べていない'))],['出典',...[a,b].map(p=>`<a href="${p.s}">確認したページ</a>`)]])}<p class="sub">載せているのは主な成分だけで、もう片方にも入っていることがある。価格も成分も変わるので、買う前に箱の全成分を見てね。</p></div>`},
+nayami(){const q=pick(),{w,t,s,l,out,from,lim}=q,T=st.z==='t',c=T?t:w,both=w&&t;if(l.length&&!l.some(d=>d.id===st.ing))st.ing=l[0].id;const st2=both&&['t1','t4'].includes(t.id)?l.filter(d=>d.ir>=2):[];
+ return hero(T?'どんな<wbr>肌タイプ？':'いま、いちばん<wbr>気になるのは？',`<div class="two"><div>${seg('z',[['n','悩みから'],['t','肌タイプから']])}<div class="tiles" style="margin-top:14px">${(T?HD:N).map(n=>`<button data-c="${n.id}" aria-pressed="${n.id===c.id}">${face(n.id)}<span>${n.t.replace(/^(洗顔後に|Tゾーンだけ|ニキビ跡が|ニキビが|くすんで|ごわつく・|しみ・|粉をふく・|日焼けした|ひげそりで|生理前や|いま|鼻の|インナー|毛穴が|赤みが|ハリが)/,'$1<wbr>')}</span></button>`).join('')}</div>
+ ${T?`<details class="wk"><summary>自分の肌タイプがわからない</summary><p>洗顔してタオルでふいたら、何もつけずに10〜20分待つ。いちばん近いものを押してね。</p><div class="wl">${HD.map(n=>`<button data-c="${n.id}">${n.f}<b>${n.t}</b></button>`).join('')}</div><p class="sub">目安なので、季節や体調でも変わる。しみるときは、待たずに保湿しよう。</p></details>`:''}
+ ${T?`<p id="kake"><label><b>気になる悩みもかけ合わせる</b><select id="xc"><option value="">選ばない</option>${N.map(n=>`<option value="${n.id}" ${w===n?'selected':''}>${n.t}</option>`).join('')}</select></label></p>`:''}
+ ${w&&w.s?`<p><b>${w.q||'どんな跡？'}</b></p><div class="chips">${w.s.map((x,i)=>`<button data-s="${i}" aria-pressed="${x===s}">${x.t}</button>`).join('')}</div>`:''}
+ ${T?'':`<p id="kake"><b>肌タイプもかけ合わせる</b></p><div class="chips">${[{id:'',t:'選ばない'},...HD].map(n=>`<button data-xh="${n.id}" aria-pressed="${(t?t.id:'')===n.id}">${n.t}</button>`).join('')}</div>`}
+ <label class="opt"><input type="checkbox" id="sens" ${st.sens?'checked':''}>いま、しみる・ヒリヒリする</label><label class="opt"><input type="checkbox" id="preg" ${st.preg?'checked':''}>妊娠中・授乳中、または妊娠を考えている</label></div><div class="lg">${fig(G[st.ing])}</div></div>`,T?'肌タイプを選ぶと、合いやすい成分と商品がわかる。':'悩みを選ぶと、まず見る成分と商品がわかる。')+`<div class="w body" id="ans">${both?`<p class="lead">${t.t} × ${w.t}${w.s?`（${s.t}）`:''}</p>`:T?`<p class="lead">${t.t}：${t.f}。</p>`:''}${l.length?`<h2>${lim===0?'まず守る成分から':'まず見る成分'}${l.length}つ</h2><p class="sub">押すと、肌のどこで働くかが青く光る。</p><div class="list">${l.map(d=>card(d,'sm',both?`${d.m}<small>${from.get(d)==='w'?'悩みに':from.get(d)==='t'?'肌タイプに':'守るために'}</small>`:'')).join('')}</div>`:''}${s.x&&s.i.length?`<p style="margin-top:14px"><button id="more">${st.more?'少なくもどす':'もっと見る'}</button></p>`:''}
+ ${out.length?`<p class="note"><b>今は後回し：</b>${out.map(d=>d.n).join('、')}。${st.preg?'使う成分は、主治医や薬剤師にも確認しよう。':''}${lim===0?'ヒリつきや荒れが落ち着いてから、1つずつ試そう。':lim===1?'敏感肌には刺激が出やすい。使うなら、肌が落ち着いているときに少しずつ。':''}</p>`:st.preg?'<p class="note">使う成分は、主治医や薬剤師にも確認しよう。</p>':''}
+ ${st2.length?`<p class="note"><b>乾きやすい肌なので：</b>${st2.map(d=>d.n).join('、')}は、夜に週1〜2回から。先に保湿を整えよう。</p>`:''}
+ <p class="note">${both?`<b>${w.t}：</b>`:''}${s.p}</p>${both?`<p class="note"><b>${t.t}：</b>${t.p}</p>`:''}
+ ${goodsHtml(q)}</div>`},
+seibun(){const a=G[st.a],b=G[st.b],o=k=>`<optgroup label="よく知られている成分">${BYP.slice(0,20).map(d=>`<option value="${d.id}" ${d.id===k?'selected':''}>${d.n}</option>`).join('')}</optgroup>`+GS.map(g=>`<optgroup label="${g}">${BYP.filter(d=>d.g===g&&BYP.indexOf(d)>=20).map(d=>`<option value="${d.id}" ${d.id===k?'selected':''}>${d.n}</option>`).join('')}</optgroup>`).join('');
+ const x=a===b?'同じ成分だよ。もう1つを選んでみよう。':a.chk||b.chk?'敏感なときに避けたい成分がふくまれている。しみる人は、入っていない商品を選ぼう。':a.ir>=2&&b.ir>=2?'同時に始めないで。1つを2〜4週間ためして、平気ならもう1つ。同じ夜に重ねるのも避けよう。':a.ir>=2||b.ir>=2?`${(a.ir>b.ir?a:b).n}は刺激が出やすいので、夜に少しずつ。もう片方は一緒に使いやすい。`:'一緒に使いやすい組み合わせ。それでも、新しく始めるのは1つずつ。';
+ return hero('どっちの<wbr>成分が合う？',seg('k',[['p','商品'],['i','成分']])+`<div class="chips">${P.map(p=>`<button data-p="${p}" aria-pressed="${p[0]===a.id&&p[1]===b.id}">${G[p[0]].n} と ${G[p[1]].n}</button>`).join('')}</div><div class="pair"><label>1つ目<select id="a">${o(a.id)}</select></label><label>2つ目<select id="b">${o(b.id)}</select></label></div>`,'働く場所と刺激の出やすさを並べて見よう。')+`<div class="w body"><p class="lead">一緒に使うなら：${x}</p>${cmp([['',...[a,b].map(d=>`${sw(d)}<h3>${d.n}</h3>${d.m}`)],['どんな人に',a.one,b.one],['働く場所',Z[a.z],Z[b.z]],['刺激の出やすさ',IR[a.ir],IR[b.ir]],['肌で起きること',a.how,b.how],['期待しすぎないで',a.no,b.no]])}</div>`},
+aw0(){const box=(k,t)=>`<section><h3>${t}</h3><div class="list">${st[k].map((p,i)=>`<div class="pr"><div class="row"><input type="text" id="${k}n${i}" data-k="${k}" data-i="${i}" data-f="n" aria-label="商品名" placeholder="商品名" value="${esc(p.n)}"><button data-del="${k},${i}">消す</button></div><textarea id="${k}t${i}" rows="4" data-k="${k}" data-i="${i}" data-f="t" aria-label="全成分" placeholder="全成分を貼りつけ（、で区切る）">${esc(p.t)}</textarea></div>`).join('')}<button data-add="${k}">商品を足す</button></div></section>`;
+ return hero('なんで<wbr>合わなかった？',`<p class="ds">合わなかった商品の全成分をくらべて、共通する成分を手がかりとして出すよ。</p>`+seg('y',YS))+`<div class="w body"><p class="sub">最初に入っている3つは、架空の商品の例。</p><div class="chips"><button class="go" id="run">くらべる</button><button id="clr">例を消して自分の商品を入れる</button></div><div id="res">${st.res?result():''}</div><div class="cols">${box('bad','合わなかった商品')}${box('good','平気だった商品')}</div></div>`},
+yomu(){if(st.y==='a')return awanai();if(st.y!=='r')return hero('この商品、<wbr><span style="white-space:nowrap">何が入ってる？</span>',`<p class="ds">商品を選ぶだけで、主な成分と働きがわかる。</p>`+seg('y',YS)+`<p style="margin-top:14px"><label><b>商品をさがす</b><input type="text" id="yq" enterkeyhint="search" autocomplete="off" value="${esc(st.yq)}" placeholder="商品名やブランド"></label></p>${PR.length?`<p style="margin-top:12px"><label><span class="sub">ブランドから選ぶ</span><select id="yb"><option value="">ブランドを選ぶ</option>${bOpt(st.yb)}</select></label></p>`:''}`)+`<div class="w body" id="yr">${PR.length?ypick():wait()}</div>`;return hero('この商品、<wbr><span style="white-space:nowrap">何が入ってる？</span>',`<p class="ds">全成分を貼ると、役割ごとに分けて説明するよ。</p>`+seg('y',YS)+`<p style="margin-top:14px"><label><b>全成分</b><textarea id="lb" rows="5" placeholder="水、グリセリン、BG…">${esc(st.lb)}</textarea></label></p><p class="sub">最初に入っているのは架空の例。</p><p style="margin-top:10px"><button class="go" id="rd">成分をチェック</button></p>`)+`<div class="w body" id="lr">${read()}</div>`},
+jiten(){return hero(`${D.length}種類の<wbr>成分辞典`,`<p style="margin-top:18px"><input type="text" id="q" aria-label="成分をさがす" value="${esc(st.q)}" placeholder="名前や悩みでさがす（例：ピテラ）"></p><div class="chips">${['','ビタミン',...GS].map(g=>`<button data-g="${g}" aria-pressed="${(st.g||'')===g}">${g||'すべて'}</button>`).join('')}</div>`,'名前でも、悩みの言葉でもさがせる。')+`<div class="w body" id="dl">${dict()}</div>`}
+};
+const nk=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const read=()=>{const l=parse(st.lb);if(!l.length)return '<p class="note">全成分を貼ってね。</p>';
+ const h=l.map((x,i)=>({x,i,d:info(x)})),k=h.filter(o=>o.d),w=k.filter(o=>o.d.ir>=2),u=h.filter(o=>!o.d&&!COMMON.test(o.x)&&!/^水$|^精製水$/.test(o.x)),pg=k.filter(o=>o.d.preg);
+ const main=GS.filter(g=>g!=='防腐剤・香料など').map(g=>[g,k.filter(o=>o.d.g===g).length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(a=>a[0]);
+ return `<div class="note"><h3>${main.length?`「${main.join('」と「')}」の成分が多め`:'この辞典にある美容成分は見つからなかった'}</h3><p>${l.length}成分のうち、${k.length}成分を説明できる。</p>${w.length?`<p><b>しみやすい人は確認：</b>${w.map(o=>`${esc(o.x)}（${o.i+1}番目）`).join('、')}</p>`:'<p>刺激が出やすい成分として登録したものは見つからなかった。それでも、合わないことはある。</p>'}${pg.length?`<p><b>妊娠中や妊娠を考えている人は、医師に確認：</b>${pg.map(o=>esc(o.x)).join('、')}</p>`:''}<p class="sub">化粧品の全成分は、ふつう多い順。1%以下は順番が自由なので、うしろのほうは量をくらべられない。医薬部外品は順番の決まりが違う。</p></div>
+ <div class="cols">${GS.map(g=>{const a=k.filter(o=>o.d.g===g);return a.length?`<section class="pr"><h3>${g}</h3>${a.map(o=>`<p><b>${esc(o.x)}</b><br>${o.d.m}。${o.d.how}</p>`).join('')}</section>`:''}).join('')}</div>${u.length?`<p class="note"><b>この辞典にまだない成分：</b>${u.map(o=>esc(o.x)).join('、')}</p>`:''}`};
+/* 商品を選んで調べる。載せているのは主な成分だけなので、「何番目」「多め」とは言わない */
+const gq=(q,t)=>`<a href="https://www.google.com/search?q=${encodeURIComponent(txt(q)+' 全成分')}">${t}</a>`,yy=p=>pli(p,line(p)+(p.a?'<span class="zb">全成分あり</span>':'')).replace('data-pr=','data-yp=');
+const paste=(q,t)=>`<div class="note"><h3>${t}</h3><p>公式サイトか箱の裏の「全成分」をコピーして貼ると、同じように説明が出るよ。${q?gq(q,'全成分をネットでさがす'):''}</p><p style="margin-top:12px"><button class="go" data-yr="1">成分を貼って調べる</button></p></div>`;
+const ypick=()=>{const p=PR.find(p=>p.id===st.yp);if(p)return yres(p);const q=words(st.yq);
+ if(!q.length&&!st.yb)return `<h2>人気の商品から選ぶ</h2><p class="sub">@cosmeの口コミで、いま1位のもの。${PR.length}点の中からさがせる。</p><div class="list g2 pp">${PR.filter(p=>p.r===1).map(yy).join('')}</div>`;
+ const l=PR.filter(p=>q.length?hit(p,q):p.b===st.yb).sort((a,b)=>!!b.a-!!a.a),n=st.pn||20;
+ return (l.length?`<h2>${q.length?'見つかった商品':st.yb+'の商品'}</h2><p class="sub">${l.length}点。押すと成分が出る。</p><div class="list g2 pp">${l.slice(0,n).map(yy).join('')}</div>${l.length>n?'<p style="margin-top:14px"><button id="ym">もっと見る</button></p>':''}<div style="margin-top:24px">${paste(q.length?st.yq:st.yb,'さがしている商品がないとき')}</div>`:paste(st.yq,'この商品は、まだ入っていない'))};
+/* 全成分がわかっている商品。a は「、」区切り、* は医薬部外品の有効成分 */
+const all=p=>p.a?p.a.split('、').filter(Boolean).map(v=>{const x=v.replace(/\*$/,'');return{x,y:x!==v,d:p.t==='洗顔'&&/^(パルミチン酸|ステアリン酸)$/.test(x)?undefined:info(x)}}):null;
+const zen=p=>{const l=all(p);if(!l)return '';const y=l.some(o=>o.y);return `<details class="zen"><summary>全成分 ${l.length}個を順番どおりに見る</summary><p class="sub">${p.at?p.at+'。':''}${y?'色つきは、効果が認められた有効成分。医薬部外品は並べ方の決まりが違うので、多い順とは限らない。':'ふつうは多い順。1%以下は順番が自由なので、うしろのほうは量をくらべられない。'}</p><ol>${l.map(o=>`<li${o.y?' class="y"':''}><b>${o.x}</b>${o.y?'（有効成分）':''}${o.d?`<small>${o.d.m}</small>`:''}</li>`).join('')}</ol><p class="sub">確認したページ：<a href="${p.s}">${p.b} ${p.n}</a>。成分は変わることがあるので、買う前に箱も見てね。</p></details>`};
+const yres=p=>{const nm=p.b+' '+p.n,top=`<p><button id="yx">ほかの商品を選ぶ</button></p><div class="it" style="margin:18px 0">${pic(p.t,p)}<div><p class="sub">${p.b}　${p.t}</p><h2>${p.n}</h2><button class="go2" data-pr="${p.id}">価格や人気も見る</button></div></div>`;
+ if(!p.i)return top+paste(nm,'この商品の成分は、まだ確認できていない');
+ const al=all(p),m=new Map();(al?al.map(o=>[o.x,o.d]).filter(o=>o[1]):p.L).forEach(([x,d])=>m.set(d,[...(m.get(d)||[]),x]));const k=[...m],w=k.filter(([d])=>d.ir>=2),pg=k.filter(([d])=>d.preg),un=al?[]:p.i.split('、').filter(x=>x&&!info(x)),gs=GS.filter(g=>g!=='防腐剤・香料など'&&k.some(([d])=>d.g===g)),nw=l=>l.map(([d,x])=>x.join('、')).join('、');
+ return top+`<div class="note"><h3>${gs.length?`「${gs.slice(0,3).join('」「')}」の成分が入っている`:'主な成分を説明するよ'}</h3>${w.length?`<p><b>しみやすい人は確認：</b>${nw(w)}</p>`:''}<p><b>エタノール：</b>${W[p.e]}　<b>香料・精油：</b>${W[p.f]}</p>${pg.length||p.pg?`<p><b>妊娠中や妊娠を考えている人は、医師に確認：</b>${nw(pg)||'レチノールの仲間'}</p>`:''}${p.w?`<p>${p.w}</p>`:''}<p class="sub">${al?`全成分${al.length}個のうち、${al.filter(o=>o.d).length}個を説明できる。`:'ここに出るのは主な成分だけ。'}<a href="${p.s}">確認したページ</a></p></div>${zen(p)}
+ <div class="cols">${GS.map(g=>{const a=k.filter(([d])=>d.g===g);return a.length?`<section class="pr"><h3>${g}</h3>${a.map(([d,x])=>`<p><b>${x.join('、')}</b><br>${d.m}。${d.how}</p>`).join('')}</section>`:''}).join('')}</div>${un.length?`<p class="note"><b>この辞典にまだない成分：</b>${un.join('、')}</p>`:''}${al?'':`<div style="margin-top:20px">${paste(nm,'もっとくわしく調べたいとき')}</div>`}`};
+const dict=()=>{const q=nk(st.q.trim()),l=BYP.filter(d=>(!st.g||d.g===st.g||st.g==='ビタミン'&&/ビタミン/.test(d.n+d.al))).filter(d=>!q||nk([d.n,d.al,d.lab,d.one,d.m,d.how].join(' ')).includes(q));return (l.length?`<p class="sub">${l.length}種類。よく知られている順（目安）</p><div class="list g2">`:'')+l.map(d=>card(d,'all')).join('')+(l.length?'</div>':'')||'<p>見つからなかった。別の書き方でさがしてみて。</p>'};
+const parse=t=>[...new Set(t.normalize('NFKC').replace(/[‐‑–−]/g,'-').replace(/^\s*(全成分|成分)\s*:?/,'').split(/[、\n・]|,(?!\d)/).map(s=>s.trim().replace(/[。.*※]+$/,'')).filter(Boolean))];
+const result=()=>{const B=st.bad.filter(p=>p.t.trim()).map(p=>parse(p.t)),ok=new Set(st.good.flatMap(p=>parse(p.t)));
+ if(!B.length)return '<p class="note">合わなかった商品の全成分を、1つ以上入れてね。</p>';
+ const cnt={};B.flat().forEach(x=>cnt[x]=(cnt[x]||0)+1);
+ const all=Object.keys(cnt).filter(x=>!ok.has(x)&&!COMMON.test(x));
+ const both=B.length>1?all.filter(x=>cnt[x]>1):[],watch=all.filter(x=>!both.includes(x)&&(info(x)?.ir||0)>=2);
+ const tg=l=>l.map(x=>{const d=info(x);return `<li><b>${esc(x)}</b>${d?`：${d.no}`:'：この辞典にはまだない成分'}</li>`}).join('');
+ return `<div class="note"><h3>${both.length?`手がかりは${both.length}つ`:B.length<2?'もう1つあると、くらべられる':'共通する手がかりは見つからなかった'}</h3>
+ ${both.length?`<p>合わなかった商品の2つ以上に入っていて、平気だった商品には入っていない成分。</p><ul>${tg(both)}</ul>`:''}
+ ${watch.length?`<p><b>1つの商品だけに入っている、刺激が出やすい成分</b></p><ul>${tg(watch)}</ul>`:''}
+ <p><b>これが原因とは限らない。</b>量、塗り方、そのときの肌の状態でも変わる。次は、手がかりの成分が入っていない商品を1つだけ、あご下で試してみよう。何度もかぶれるなら、皮膚科のパッチテストで調べられる。</p></div>`};
+
+/* 切り替えの動き：選んだ所まで黒い背景がすべる。画面が変わったときだけ、中身がそっと出る */
+let was={},seen='';
+const URL0=location.origin+location.pathname;let tt;
+const toast=x=>{$('#toast').textContent=x;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',5000)};
+const share=async()=>{try{if(navigator.share){await navigator.share({title:'成分ナビ',url:URL0});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(URL0);toast('リンクをコピーした')}catch(e){toast(URL0)}};
+const hd=$('header'),onS=()=>hd.classList.toggle('on',scrollY>8);addEventListener('scroll',onS,{passive:true});onS();
+const slide=()=>{const ok=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ $$('.seg').forEach(g=>{const b=$('[aria-pressed=true]',g);if(!b)return;const t=document.createElement('span'),k=b.dataset.k0,o=was[k],n={left:b.offsetLeft+'px',width:b.offsetWidth+'px'};t.className='th';Object.assign(t.style,n);g.prepend(t);if(ok&&o&&o.left!==n.left)t.animate([o,n],{duration:260,easing:'cubic-bezier(.3,.7,.2,1)'});was[k]=n});
+ const id=[st.v,st.m,st.k,st.y,st.c,st.n,st.w,st.t,st.src,st.pf,st.pa,st.pb,st.it,st.yp].join();if(ok&&seen&&seen!==id)$('.body')?.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});seen=id};
+addEventListener('resize',()=>$$('.seg').forEach(g=>{const b=$('[aria-pressed=true]',g),t=$('.th',g);if(b&&t)Object.assign(t.style,{left:b.offsetLeft+'px',width:b.offsetWidth+'px'})}));
+const draw=()=>{if(st.v==='awanai'){st.v='yomu';st.y='a'}if(!['nayami','ninki','docchi','yomu','jiten','sagasu','item'].includes(st.v))st.v='nayami';app.innerHTML=views[st.v]();$$('nav button').forEach(b=>b.dataset.v===st.v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));slide();$$('.chips').forEach(c=>{const b=$('[aria-pressed=true]',c);if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-20});keep()};
+/* 画面の移動。スマホの「戻る」で、前の画面の同じ場所にもどる */
+const go=v=>{try{history.replaceState({...history.state,y:scrollY,v:st.v,ing:st.ing},'')}catch(e){}st.v=v;st.ing='';st.pn=0;try{history.pushState({n:1,it:st.it},'','#'+v)}catch(e){}draw();scrollTo(0,0)};
+addEventListener('popstate',e=>{const h=e.state||{};if(h.it)st.it=h.it;if(h.v)st.v=h.v;byHash();st.ing=h.ing||'';draw();scrollTo(0,h.y||0)});
+const redraw=sel=>{draw();if(sel)$(sel)?.focus({preventScroll:true})};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='share')share();else if(b.id==='find'){go('sagasu');$('#sq')?.focus()}
+ else if(b.id==='back')history.state?.n?history.back():go('sagasu')
+ else if(d.pr){st.it=d.pr;go('item')}
+ else if(d.cp){const p=PR.find(x=>x.id===d.cp),l=PR.filter(x=>x.t===p.t&&x.b!==p.b),q=l.find(x=>x.i&&x.e!==2)||l[0]||PR.find(x=>x!==p);st.k='p';st.pa=p.id;st.pb=q.id;go('docchi')}
+ else if(d.v)go(d.v)
+ else if('xh' in d){st.xh=d.xh;st.more=false;st.ing='';const x=b.parentNode.scrollLeft;redraw(`[data-xh="${d.xh}"]`);$(`[data-xh="${d.xh}"]`).parentNode.scrollLeft=x}
+ else if(d.yo){st.yo=+d.yo;const y=b.getBoundingClientRect().top;redraw(`[data-yo="${d.yo}"]`);const n=$(`[data-yo="${d.yo}"]`);scrollBy(0,n.getBoundingClientRect().top-y)}
+ else if(b.id==='gm'){st.gm=!st.gm;const y=b.getBoundingClientRect().top;redraw('#gm');if(!st.gm)scrollBy(0,$('#gm').getBoundingClientRect().top-y)}
+ else if(d.c){if(HD.some(n=>n.id===d.c)){st.h=d.c;st.th=1}else{st.c=d.c;st.tc=1;st.s=0}st.more=false;st.ing='';redraw(`[data-c=${d.c}]`);const y=$('#ans').getBoundingClientRect().top-innerHeight*.5;if(y>0)scrollBy({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if(d.s){st.s=+d.s;st.ing='';redraw(`[data-s="${d.s}"]`)}
+ else if(d.ing){st.ing=st.ing===d.ing&&st.v!=='nayami'?'':d.ing;const y=b.getBoundingClientRect().top;redraw(`[data-ing=${d.ing}]`);const n=$(`[data-ing=${d.ing}]`);if(n)scrollBy(0,n.getBoundingClientRect().top-y)}
+ else if(d.k0){if(d.k0==='z'&&d.v0!==st.z){if(d.v0==='t'){if(st.xh)st.h=st.xh;st.xc=st.tc?st.c:''}else{if(st.xc)st.c=st.xc;st.xh=st.th?st.h:''}st.more=false;st.ing=''}st[d.k0]=d.v0;redraw(`[data-v0="${d.v0}"]`)}
+ else if(d.pp){[st.pa,st.pb]=d.pp.split(',');redraw(`[data-pp="${d.pp}"]`)}
+ else if('src' in d){st.src=d.src;redraw(`[data-src="${d.src}"]`)}
+ else if(d.n){st.n=d.n;redraw(`[data-n="${d.n}"]`)}
+ else if(d.w){st.w=d.w;const y=b.getBoundingClientRect().top;redraw(`[data-w="${d.w}"]`);scrollBy(0,$(`[data-w="${d.w}"]`).getBoundingClientRect().top-y)}
+ else if(b.id==='pm'){st.pn=(st.pn||20)+20;const y=scrollY;redraw();scrollTo(0,y)}
+ else if(d.pf){const p=['a','b','c'];st.pf=st.pf.includes(d.pf)?st.pf.filter(x=>x!==d.pf):[...st.pf.filter(x=>!(p.includes(d.pf)&&p.includes(x))),d.pf];st.pn=0;const x=b.parentNode.scrollLeft;redraw(`[data-pf="${d.pf}"]`);$('.pf').scrollLeft=x}
+ else if('t' in d){st.t=d.t;st.pn=0;const y=b.getBoundingClientRect().top;redraw(`[data-t="${d.t}"]`);scrollBy(0,$(`[data-t="${d.t}"]`).getBoundingClientRect().top-y)}
+ else if(d.p){[st.a,st.b]=d.p.split(',');redraw(`[data-p="${d.p}"]`)}
+ else if(d.add){st[d.add]=[...st[d.add],{n:'',t:''}];redraw(`#${d.add}n${st[d.add].length-1}`)}
+ else if(d.del){const[k,i]=d.del.split(',');st[k]=st[k].filter((_,j)=>j!=i);redraw(`[data-add=${k}]`)}
+ else if(b.id==='more'){st.more=!st.more;redraw('#more')}
+ else if('g' in d){st.g=d.g;redraw(`[data-g="${d.g}"]`)}
+ else if(d.yp){st.yp=d.yp;redraw();const y=$('#yr').getBoundingClientRect().top-76;scrollBy(0,y);$('#yx')?.focus({preventScroll:true})}
+ else if(b.id==='yx'){st.yp='';redraw('#yq');scrollTo(0,0)}
+ else if(b.id==='ym'){st.pn=(st.pn||20)+20;$('#yr').innerHTML=ypick()}
+ else if(d.yr){st.y='r';if(st.v==='yomu'){redraw('#lb');scrollTo(0,0)}else go('yomu')}
+ else if(b.id==='rd'){$('#lr').innerHTML=read();keep()}
+ else if(b.id==='run'){st.res=true;$('#res').innerHTML=result();keep()}
+ else if(b.id==='clr'){st.bad=[{n:'',t:''},{n:'',t:''}];st.good=[{n:'',t:''}];st.res=false;redraw('#badn0')}
+});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.f){st[d.k]=st[d.k].map((p,i)=>i==d.i?{...p,[d.f]:t.value}:p);keep()}else if(t.id==='lb'){st.lb=t.value;keep()}else if(t.id==='pq'){st.pq=t.value;st.pn=0;$('#pl').innerHTML=plist();keep()}else if(t.id==='yq'){st.yq=t.value;st.yp='';st.pn=0;if(st.yb){st.yb='';$('#yb').value=''}$('#yr').innerHTML=ypick();keep()}else if(t.id==='sq'){st.sq=t.value;st.pn=0;$('#sr').innerHTML=found();keep()}else if(t.id==='q'){st.q=t.value;$('#dl').innerHTML=dict();keep()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='sens'||t.id==='preg'){st[t.id]=t.checked;st.ing='';redraw('#'+t.id)}else if(t.id==='xc'){st.xc=t.value;st.s=0;st.more=false;st.ing='';redraw('#xc')}else if(t.id==='sb'){st.sb=PR.find(p=>txt(p.b)===t.value)?.b||'';st.sq='';redraw('#sb')}else if(t.id==='yb'){st.yb=PR.find(p=>txt(p.b)===t.value)?.b||'';st.yq=st.yp='';st.pn=0;redraw('#yb')}else if(t.id==='pab'||t.id==='pbb'){const k=t.id.slice(0,2),o=PR.find(p=>p.id===$(k==='pa'?'#pb':'#pa').value),l=PR.filter(p=>txt(p.b)===t.value),x=[$('#pa').value,$('#pb').value];st.pa=x[0];st.pb=x[1];st[k]=(l.find(p=>o&&p.t===o.t&&p!==o)||l.find(p=>p!==o)||l[0]).id;redraw('#'+k)}else if(['a','b','pa','pb'].includes(t.id)){st[t.id]=t.value;redraw('#'+t.id)}});
+const byHash=()=>{const h=location.hash.slice(1);if(h==='awanai'||views[h]&&h!=='aw0'&&h!=='seibun')st.v=h};
+const start=h=>{let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}if(!o.y2&&o.y==='r')delete o.y;st={...st,...o,...(h&&h.v?h:{})};if(!['p','r','a'].includes(st.y))st.y='p';if(!Array.isArray(st.pf))st.pf=[];if(st.g&&st.g!=='ビタミン'&&!GS.includes(st.g))st.g='';if(st.pa==='aes'&&st.pb==='cuc')st.pa=st.pb='';if(!G[st.a])st.a='cer';if(!G[st.b])st.b='ha';if(!Array.isArray(st.bad)||!Array.isArray(st.good)){st.bad=SAMPLE.bad;st.good=SAMPLE.good}byHash();draw();load()};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script><script>
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(navigator.standalone)document.getElementById('put').hidden=true;
+{let ev;const b=document.getElementById('inst');addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});addEventListener('appinstalled',()=>document.getElementById('put').hidden=true);b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true}}}
+</script></body></html>

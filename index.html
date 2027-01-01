@@ -660,7 +660,7 @@ const goods=({w,t,s,lim})=>{const P0=PR.filter(p=>p.L.length),df=new Map();P0.fo
  if(w&&s.i.length){put(s.i,3,'w');put(s.x,1.2,'w')}if(t){put(t.i.filter(i=>!(i==='vas'&&w&&OILY.includes(w.id))),w?1.5:3,'t');put(t.x,w?.6:1.2,'t')}
  if(lim<9)put(['cer','pan',...(w&&OILY.includes(w.id)?[]:['vas'])],1.6,w?'w':'t');
  const dry=t&&['t1','t4','t5','t7'].includes(t.id),need=w&&s.i.length;
- const oily=t&&['t2','t7'].includes(t.id)||w&&w.id==='oil',dryS=t&&t.id==='t1';const ok=p=>{if(oily&&(forDry(p)||oil(p)===2)||dryS&&forOily(p)||AV.some(a=>st.me.x.includes(a[0])&&a[2](p)===1))return false;const ds=p.L.map(x=>x[1]);if(st.preg&&(p.pg||isPart(p)||ds.some(d=>d.preg)))return false;if(lim<9&&(p.e!==0||p.f!==0||p.pg||isPart(p)||ds.some(d=>d.ir>=2)))return false;return true};
+ const oily=t&&['t2','t7'].includes(t.id)||w&&w.id==='oil',dryS=t&&t.id==='t1';const ndl=w&&(NOND.includes(w.id)||w.id==='mark'&&s.t==='赤い')||t&&t.id==='t5';const ok=p=>{if(ndl&&kinds(p).includes('nee')||oily&&(forDry(p)||oil(p)===2)||dryS&&forOily(p)||AV.some(a=>st.me.x.includes(a[0])&&a[2](p)===1))return false;const ds=p.L.map(x=>x[1]);if(st.preg&&(p.pg||isPart(p)||ds.some(d=>d.preg)))return false;if(lim<9&&(p.e!==0||p.f!==0||p.pg||isPart(p)||ds.some(d=>d.ir>=2)))return false;return true};
  const rate=(f,k)=>P0.filter(p=>f(p)&&ok(p)&&!/ハイドロキノン/.test(p.i)).map(p=>{const hit=[...new Set(p.L.filter(x=>x[0]!=='パルミチン酸アスコルビル').map(x=>x[1]))].filter(d=>W.has(d)&&d.id!=='uv').map(d=>({d,k:W.get(d).k,v:W.get(d).v*(Math.log(P0.length/df.get(d))+.2)})).sort((a,b)=>b.v-a.v);return{p,hit,v:hit.reduce((a,x)=>a+x.v,0)-(dry&&p.e===1?3:0)-(dryS&&oil(p)===0&&['乳液','クリーム'].includes(p.t)?2:0)}}).filter(x=>x.hit.length&&(!need||k==='日焼け止め'||x.hit.some(h=>h.k==='w'))).sort((a,b)=>b.v-a.v);let unk=0;const res=STEP.filter(k=>!(k==='クリーム'&&t&&t.id==='t2')).map(k=>{const bs=new Set(),all=rate(p=>p.t===k&&p.pl!=='H'&&!(/目もと用/.test(p.w)&&!(w&&['kuma','koj'].includes(w.id))),k);if(st.yo)unk+=all.filter(x=>!x.p.p).length;const l=st.yo?all.filter(x=>x.p.p&&x.p.p<=st.yo):all;return[k,l.filter(x=>!bs.has(x.p.b)&&bs.add(x.p.b)).slice(0,st.gm?3:1),l.length?null:all.filter(x=>x.p.p).sort((a,b)=>a.p.p-b.p.p)[0]?.p]});/* 皮膚科・クリニック専売は別枠。いちばん見たい成分が入ったものだけ */const key=x=>x.hit.some(h=>h.v>0&&W.get(h.d).v>=3&&h.d.id!=='gly');res.cl=rate(p=>p.pl==='H','').filter(x=>key(x)&&(!st.yo||x.p.p&&x.p.p<=st.yo)).slice(0,st.gm?3:2);res.unk=unk;return res};
 const gi=({p,hit})=>pli(p,`${line(p)}<br><span class="why">合う成分：${hit.slice(0,4).map(h=>h.d.n).join('、')}</span>${[p.e===1?'エタノール入り':'',p.f===1?'香料・精油入り':'',p.pg?'レチノールの仲間入り':'',isPart(p)?'一部の成分だけで判断':'',oil(p)>=0?'油分'+OT[oil(p)]:''].filter(Boolean).map(x=>`<span class="tg">${x}</span>`).join('')}`);
 const goodsHtml=q=>{const{w,t,s,lim}=q;if(!t&&!s.i.length)return'';if(!PR.length)return`<h2 class="sec">合いそうな商品</h2>${wait()}`;const gs=goods(q);
@@ -798,6 +798,12 @@ const NT=new Map(`にんじんの根のエキス。うるおいを与えて、�
 成分を溶かす、アルコールの仲間|t-ブタノール;イソプロパノール;変性アルコール
 古い角質を落としやすくする|ベタインサリチル酸
 羊の毛からとれる油分。うるおいを守る|ラノリン
+色をつける|銅クロロフィル
+かたさを出す、ロウの仲間|合成ミツロウ
+水分を保つ、うるおい成分|ミネラル塩;ポリグルクロン酸;コハク
+セラミドに似た、うるおいを守る油|スフィンゴ糖脂質
+商品が酸化して、傷むのを防ぐ|BHA
+植物などからとった水。うるおいを与える|グレープフルーツ液汁
 細胞の膜に似た油分。うるおいを守る|リン脂質
 ミントの仲間からとれる、すっとする香りの成分|メンタアルベンシス
 香りのある植物にふくまれる成分。合わない人もいる|4-テルピネオール
@@ -838,7 +844,7 @@ const RINSE=['クレンジング','洗顔'],MILD=/^パルミチン酸アスコ�
 const raw=p=>(p.a||p.i).split('、').filter(Boolean).map(x=>x.replace(/\*$/,''));
 const irr=p=>{const o=new Map(),l=raw(p),add=(n,v,t,x,i)=>{const c=o.get(n);if(!c)o.set(n,{n,v,t,x:x?[x]:[],i});else{c.v=Math.max(c.v,v);if(x&&!c.x.includes(x))c.x.push(x)}};
  l.forEach((x,i)=>{if(MILD.test(x))return;const d=info(x);if(d&&d.ir>0)add(d.n,d.ir>1&&!(p.a&&i>l.length*.6&&/^(乳酸|リンゴ酸|グリコール酸|ビタミンC|尿素)$/.test(d.n))?2:1,RS[d.n]||RD[d.ir>1?2:1],x,i);RX.forEach(([re,n,v,t,ty])=>{if(re.test(x)&&(!ty||ty===p.t))add(n,v,t,x,i)})});
- if(/リードルショット/.test(p.n))add('針のような成分（シリカ）',2,'細かい針のような粒で、チクチクする。赤みやヒリつきが出たらやめる。');if(p.e===1)add('エタノール',2,RS['エタノール']);if(p.f===1)add('香料・精油',2,RS['香料・精油']);
+ if(/リードル(ショット|S)/.test(p.n))add('針のような成分（シリカ）',2,'細かい針のような粒で、チクチクする。赤みやヒリつきが出たらやめる。');if(p.e===1)add('エタノール',2,RS['エタノール']);if(p.f===1)add('香料・精油',2,RS['香料・精油']);
  o.forEach(x=>{if(SRC[x.n]?.[0])x.t=SRC[x.n][0];if(x.n==='ビタミンC'&&!/C(10|13|15|20|23|25)|ビタミン10|ビタミンC10|高濃度/.test(p.n))x.v=1});
  return[...o.values()].sort((a,b)=>b.v-a.v||(a.i??99)-(b.i??99))};
 const early=p=>{const i=raw(p).findIndex(x=>/^(無水)?エタノール$/.test(x));return p.e===1&&(!p.a||i>-1&&i<6)};
@@ -855,10 +861,12 @@ const OT=['少なめ','ふつう','多め'],oilC=new Map(),oil=p=>{if(!p.a||!['�
  const o=v>=3.5||/バーム/.test(p.n)&&p.t==='クリーム'?2:v>=1?1:0;oilC.set(p.id,o);return o};
 /* ビタミンC誘導体の仲間。向いている悩みでは1つ分として数える */
 const VD=d=>d.id!=='vcd'&&/アスコルビル|3-O-エチルアスコルビン酸/.test(d.n)&&!/パルミチン/.test(d.n);
-const fit=p=>{const scr=/スクラブ。|砂糖のつぶ入り/.test(p.w);DF=DF||(()=>{const m=new Map();PR.forEach(p=>new Set(p.L.map(x=>x[1])).forEach(d=>m.set(d,(m.get(d)||0)+1)));return m})();
+/* 針のような成分をすすめない悩み */
+const NOND=['acne','red','are','kona','sun','hig','yur','dry'];
+const fit=p=>{const nee=kinds(p).includes('nee'),scr=/スクラブ。|砂糖のつぶ入り/.test(p.w);DF=DF||(()=>{const m=new Map();PR.forEach(p=>new Set(p.L.map(x=>x[1])).forEach(d=>m.set(d,(m.get(d)||0)+1)));return m})();
  const sun=p.t==='日焼け止め',rin=scr||RINSE.includes(p.t),act=(all(p)||[]).filter(o=>o.y&&o.d).map(o=>o.d),hs=new Set([...p.L.filter(x=>!MILD.test(x[0])).map(x=>x[1]),...act].filter(d=>(d.id!=='uv'||sun)&&(!rin||d.g==='角質'||d.id==='zn')).filter((d,i,l)=>!VD(d)||l.findIndex(x=>x.id==='vcd'||VD(x))===i)),bad=irr(p),hard=bad.some(x=>x.v>1),part=!p.a&&isPart(p)||p.e===2||p.f===2,wet=drying(p);
  const sc=(i,x)=>{const h=[...hs].map(d=>{const v=i.includes(d.id)||VD(d)&&i.includes('vcd')?3:x.map(xid).includes(d.id)?1.4:0,k=act.includes(d)?2:1;return{d,v:v*k*(d.id==='uv'?1:Math.log(PR.length/(DF.get(d)||1))+.15)}}).filter(o=>o.v>.4).sort((a,b)=>b.v-a.v);return{h:h.map(o=>o.d),v:h.reduce((a,o)=>a+o.v,0)}};
- const C=N.filter(n=>!['are','sun'].includes(n.id)&&!(n.id==='kuma'&&!/目もと用/.test(p.w))&&!(['red','hig','yur'].includes(n.id)&&(hard||part))&&!(['dry','kona'].includes(n.id)&&wet)&&!(n.id==='oil'&&p.t==='クリーム')).map(n=>{const b=(n.s||[n]).map(q=>({...sc(q.i,q.x||[]),q:n.s?q.t:''})).sort((a,b)=>b.v-a.v)[0];return{n,...b}}).filter(c=>c.v>=2.4).sort((a,b)=>b.v-a.v);
+ const C=N.filter(n=>!['are','sun'].includes(n.id)&&!(nee&&NOND.includes(n.id))&&!(n.id==='kuma'&&!/目もと用/.test(p.w))&&!(['red','hig','yur'].includes(n.id)&&(hard||part))&&!(['dry','kona'].includes(n.id)&&wet)&&!(n.id==='oil'&&p.t==='クリーム')).map(n=>{const b=(n.s||[n]).filter(q=>!(nee&&n.id==='mark'&&q.t==='赤い')).map(q=>({...sc(q.i,q.x||[]),q:n.s?q.t:''})).sort((a,b)=>b.v-a.v)[0];return{n,...b}}).filter(c=>c.v>=2.4).sort((a,b)=>b.v-a.v);
  const cnt={},L=[];C.forEach(c=>{const g=FG[c.n.id]||c.n.id,m=g==='c'?2:1;if(L.length<3&&c.v>=C[0].v*.4&&(cnt[g]||0)<m){cnt[g]=(cnt[g]||0)+1;L.push(c)}});
  const S=rin?[]:HD.filter(n=>!['t6','t7'].includes(n.id)&&!(n.id==='t5'&&(hard||part))&&!(['t1','t4'].includes(n.id)&&wet)&&!(n.id==='t2'&&(p.t==='クリーム'||forDry(p)||oil(p)===2))&&!(n.id==='t1'&&forOily(p))).map(n=>({n,...sc(n.i.filter(i=>i!=='uv'),n.x)})).filter(c=>c.v>=2.4).sort((a,b)=>b.v-a.v);
  return{L,S:S.filter(c=>c.v>=S[0].v*.5).slice(0,2),rin}};

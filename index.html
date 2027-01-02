@@ -926,7 +926,10 @@ const ypick=()=>{const p=PR.find(p=>p.id===st.yp);if(p)return yres(p);const q=wo
 /* 全成分がわかっている商品。a は「、」区切り、* は医薬部外品の有効成分 */
 const all=p=>p.a?p.a.split('、').filter(Boolean).map(v=>{const x=v.replace(/\*$/,'');return{x,y:x!==v,d:/ヨモギ油$/.test(x)||p.t==='洗顔'&&/^(パルミチン酸|ステアリン酸)$/.test(x)?undefined:info(x)}}):null;
 /* 辞典にない成分の、ひとこと説明。NTは名前ぴったり（説明|名前;名前）、NCは名前の形で種類分け（上から順に見る） */
-const NT=new Map(`にんじんの根のエキス。うるおいを与えて、肌を整える|ニンジン根エキス
+const NT=new Map(`海の泥。余分な皮脂や汚れを吸いつける|海シルト
+泥の仲間の粉。とろみをつけて、皮脂を吸いつける|ケイ酸(Al/Mg)
+とろみをつけて、泡や手ざわりをなめらかにする|高重合ポリエチレングリコール
+にんじんの根のエキス。うるおいを与えて、肌を整える|ニンジン根エキス
 化粧品の土台になる水|水;精製水;常水;無菌水
 さらっとした保湿と、菌が増えるのをおさえる役|1,2-ヘキサンジオール;ペンチレングリコール;1,2-ペンタンジオール;カプリリルグリコール;オクタンジオール;エチルヘキサンジオール;ヘキシレングリコール
 防腐剤の働きを助ける、保湿成分|エチルヘキシルグリセリン;カプリル酸グリセリル;グリセリルエチルヘキシルエーテル;グリセリンエチルヘキシルエーテル;オクトキシグリセリン;ウンデシレン酸グリセリル;カプリル酸PG
@@ -1043,7 +1046,7 @@ const OT=['少なめ','ふつう','多め'],oilC=new Map(),oil=p=>{if(!p.a||!['�
 const VD=d=>d.id!=='vcd'&&/アスコルビル|3-O-エチルアスコルビン酸/.test(d.n)&&!/パルミチン/.test(d.n);
 /* 針のような成分をすすめない悩み */
 const NOND=['acne','red','are','kona','sun','hig','yur','dry'];
-const fit=p=>{const nee=kinds(p).includes('nee'),scr=/スクラブ。|砂糖のつぶ入り/.test(p.w);DF=DF||(()=>{const m=new Map();PR.forEach(p=>new Set(p.L.map(x=>x[1])).forEach(d=>m.set(d,(m.get(d)||0)+1)));return m})();
+const fit=p=>{const nee=kinds(p).includes('nee'),scr=/スクラブ。|砂糖のつぶ入り|洗い流すクレイパック/.test(p.w);DF=DF||(()=>{const m=new Map();PR.forEach(p=>new Set(p.L.map(x=>x[1])).forEach(d=>m.set(d,(m.get(d)||0)+1)));return m})();
  const sun=p.t==='日焼け止め',rin=scr||RINSE.includes(p.t),act=(all(p)||[]).filter(o=>o.y&&o.d).map(o=>o.d),hs=new Set([...p.L.filter(x=>!MILD.test(x[0])).map(x=>x[1]),...act].filter(d=>(d.id!=='uv'||sun)&&(!rin||d.g==='角質'||d.id==='zn')).filter((d,i,l)=>!VD(d)||l.findIndex(x=>x.id==='vcd'||VD(x))===i)),bad=irr(p),hard=bad.some(x=>x.v>1),part=!p.a&&isPart(p)||p.e===2||p.f===2,wet=drying(p);
  const sc=(i,x)=>{const h=[...hs].map(d=>{const v=i.includes(d.id)||VD(d)&&i.includes('vcd')?3:x.map(xid).includes(d.id)?1.4:0,k=act.includes(d)?2:1;return{d,v:v*k*(d.id==='uv'?1:Math.log(PR.length/(DF.get(d)||1))+.15)}}).filter(o=>o.v>.4).sort((a,b)=>b.v-a.v);return{h:h.map(o=>o.d),v:h.reduce((a,o)=>a+o.v,0)}};
  const C=N.filter(n=>!['are','sun'].includes(n.id)&&!(nee&&NOND.includes(n.id))&&!(n.id==='kuma'&&!/目もと用/.test(p.w))&&!(['red','hig','yur'].includes(n.id)&&(hard||part))&&!(['dry','kona'].includes(n.id)&&wet)&&!(n.id==='oil'&&p.t==='クリーム')).map(n=>{const b=(n.s||[n]).filter(q=>!(nee&&n.id==='mark'&&q.t==='赤い')).map(q=>({...sc(q.i,q.x||[]),q:n.s?q.t:''})).sort((a,b)=>b.v-a.v)[0];return{n,...b}}).filter(c=>c.v>=2.4).sort((a,b)=>b.v-a.v);
